@@ -21,7 +21,7 @@ export const HELP = `红糖云服 CLI
   --godot-bin <文件>       Godot 可执行文件；也可使用 GODOT_EDITOR
   --godot-project <目录>   Godot 项目目录，默认自动检测
   --godot-preset <名称>    默认 iOS 或 Android
-  --cocos-bin <文件>       Creator 3.8.8 可执行文件；也可使用 COCOS_CREATOR
+  --cocos-bin <文件>       Creator 3.8.8 可执行文件；也可用 COCOS_CREATOR；macOS 默认自动查找
   --cocos-config <文件>    Creator 构建配置，默认 build-cocos.json
   --cocos-data <目录>      打包已有原生导出 data 目录，跳过 Creator 导出
   --debug                 详细日志（真机调试使用 debug 子命令）

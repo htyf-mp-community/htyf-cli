@@ -6,15 +6,15 @@
 
 ```sh
 npm install
-# 指向 Creator 可执行文件（macOS 示例，按实际安装位置修改）
-export COCOS_CREATOR="/Applications/Cocos/Creator/3.8.8/CocosCreator.app/Contents/MacOS/CocosCreator"
+# macOS 默认安装位置会自动识别，其他位置可设置：
+# export COCOS_CREATOR="/path/to/CocosCreator"
 npm run build:ios
 npm run build:android
 # 手机与电脑在同一网络，通过终端分享链接或二维码打开
 npm run debug:ios
 ```
 
-Windows 可在 PowerShell 中设置 `$env:COCOS_CREATOR = 'C:\path\to\CocosCreator.exe'`。
+macOS 会依次查找 `/Applications/Cocos/Creator/3.8.8/CocosCreator.app/Contents/MacOS/CocosCreator` 及用户 `~/Applications` 下的相同位置。Windows 可在 PowerShell 中设置 `$env:COCOS_CREATOR = 'C:\path\to\CocosCreator.exe'`。
 也可使用 `npx @htyf-mp/cli build --platform ios --cocos-bin /path/to/Creator`。
 
 CLI 读取 `build-cocos.json`，按所选平台导出资源到 `.htyf/cocos/<平台>/data`，再生成 `dist/dist.ios.dgz` 或 `dist/dist.android.dgz`、`dist/app.json` 和 `dist/qrcode.png`。新增场景后，同时更新构建配置的 `scenes` 和 `startScene`；`--cocos-config` 可以指定另一份配置。原生应用和引擎由宿主提供。

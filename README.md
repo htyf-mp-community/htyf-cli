@@ -35,8 +35,8 @@ npx --yes @htyf-mp/cli debug --non-interactive --platform ios
 npx --yes @htyf-mp/cli init --name my-cocos --display-name 我的游戏 --template cocos
 cd my-cocos
 npm install
-# 使用 Creator 3.8.8 打开当前目录；设置其可执行文件路径后打包
-export COCOS_CREATOR="/path/to/CocosCreator"
+# 使用 Creator 3.8.8 打开当前目录；macOS 默认安装位置会自动识别
+# 其他安装位置可设置 export COCOS_CREATOR="/path/to/CocosCreator"
 npm run build:ios
 npm run build:android
 ```

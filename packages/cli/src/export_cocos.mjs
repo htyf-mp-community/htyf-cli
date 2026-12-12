@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import os from 'node:os';
 import { constants } from 'node:fs';
 import { execa } from 'execa';
 import { requireCjs } from './cjs.mjs';
@@ -7,6 +8,26 @@ import { Logger } from './logger.mjs';
 
 const fse = requireCjs('fs-extra');
 export const COCOS_VERSION = '3.8.8';
+
+async function resolveCocosBinary(cocosBin) {
+  const configured = cocosBin || process.env.COCOS_CREATOR;
+  if (configured) {
+    try { await fs.access(configured, constants.X_OK); }
+    catch { throw new Error(`Cocos Creator 不可执行: ${configured}`); }
+    return configured;
+  }
+  const candidates = os.platform() === 'darwin' ? [
+    path.join('/Applications', 'Cocos/Creator', COCOS_VERSION, 'CocosCreator.app/Contents/MacOS/CocosCreator'),
+    path.join(os.homedir(), 'Applications/Cocos/Creator', COCOS_VERSION, 'CocosCreator.app/Contents/MacOS/CocosCreator'),
+  ] : [];
+  for (const candidate of candidates) {
+    try {
+      await fs.access(candidate, constants.X_OK);
+      return candidate;
+    } catch { /* Try the next installation location. */ }
+  }
+  throw new Error(`未找到 Cocos Creator ${COCOS_VERSION}，请通过 --cocos-bin 或 COCOS_CREATOR 指定可执行文件`);
+}
 
 /** Validate the same engine/platform contract used by the native Cocos host. */
 export async function validateCocosData(dataDir, platform) {
@@ -26,10 +47,7 @@ export async function exportCocos({ projectDir, targetBaseDir, platform, cocosBi
   if (!source) {
     const pkg = await fse.readJson(path.join(projectDir, 'package.json'));
     if (pkg.creator?.version !== COCOS_VERSION) throw new Error(`项目需要 Cocos Creator ${COCOS_VERSION}`);
-    const executable = cocosBin || process.env.COCOS_CREATOR;
-    if (!executable) throw new Error(`请通过 --cocos-bin 或 COCOS_CREATOR 指定 Cocos Creator ${COCOS_VERSION} 可执行文件`);
-    try { await fs.access(executable, constants.X_OK); }
-    catch { throw new Error(`Cocos Creator 不可执行: ${executable}`); }
+    const executable = await resolveCocosBinary(cocosBin);
     const config = await fse.readJson(path.resolve(projectDir, configPath || 'build-cocos.json'));
     const buildRoot = path.join(projectDir, '.htyf/cocos');
     const output = path.join(buildRoot, platform);
@@ -47,7 +65,7 @@ export async function exportCocos({ projectDir, targetBaseDir, platform, cocosBi
       ...config, platform, outputName: platform, buildPath: 'project://.htyf/cocos',
       packages, encrypted: false,
     }, { spaces: 2 });
-    Logger.info(`使用 Cocos Creator ${COCOS_VERSION} 导出 ${platform} 资源...`);
+    Logger.info(`使用 Cocos Creator ${COCOS_VERSION} 导出 ${platform} 资源: ${executable}`);
     const result = await execa(executable, ['--project', projectDir, '--build', `configPath=${generatedConfig}`], {
       stdio: 'inherit', reject: false,
     });

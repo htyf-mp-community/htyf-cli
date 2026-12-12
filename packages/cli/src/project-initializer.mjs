@@ -287,7 +287,7 @@ export class ProjectInitializer {
         if ([CONSTANTS.TEMPLATE_TYPES.GAME_TEMPLATE, CONSTANTS.TEMPLATE_TYPES.COCOS_TEMPLATE].includes(templateType)) {
           commands.push(chalk.white('  npm install'));
           if (templateType === CONSTANTS.TEMPLATE_TYPES.COCOS_TEMPLATE) {
-            commands.push(chalk.white('  # 使用 Cocos Creator 3.8.8 打开当前目录；构建前设置 COCOS_CREATOR'));
+            commands.push(chalk.white('  # 使用 Cocos Creator 3.8.8 打开当前目录；macOS 默认自动查找，其他位置设置 COCOS_CREATOR'));
             commands.push(chalk.white('  npm run build:ios  # 或 npm run build:android'));
           }
         } else if (templateType === CONSTANTS.TEMPLATE_TYPES.TARO_TEMPLATE) {

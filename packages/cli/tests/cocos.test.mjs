@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
-import { validateCocosData } from '../src/export_cocos.mjs';
+import { exportCocos, validateCocosData } from '../src/export_cocos.mjs';
 
 const require = createRequire(import.meta.url);
 const AdmZip = require('adm-zip');
@@ -32,6 +32,45 @@ function nativeData(dir, platform = 'ios', version = '3.8.8') {
   }
   fs.writeFileSync(path.join(dir, 'src/settings.json'), JSON.stringify({ CocosEngine: version, engine: { platform } }));
 }
+
+for (const userInstall of [false, true]) test(`export discovers Creator in the ${userInstall ? 'user' : 'system'} macOS installation without an override`, async t => {
+  const dir = fixture(t);
+  const systemExecutable = path.join('/Applications', 'Cocos/Creator/3.8.8/CocosCreator.app/Contents/MacOS/CocosCreator');
+  const userExecutable = path.join(dir, 'Applications/Cocos/Creator/3.8.8/CocosCreator.app/Contents/MacOS/CocosCreator');
+  const executable = userInstall ? userExecutable : systemExecutable;
+  const originalEnv = process.env.COCOS_CREATOR;
+  delete process.env.COCOS_CREATOR;
+  t.after(() => {
+    if (originalEnv === undefined) delete process.env.COCOS_CREATOR;
+    else process.env.COCOS_CREATOR = originalEnv;
+  });
+  t.mock.method(os, 'platform', () => 'darwin');
+  t.mock.method(os, 'homedir', () => dir);
+  const checked = [];
+  t.mock.method(fs.promises, 'access', async file => {
+    checked.push(file);
+    if (file !== executable) throw Object.assign(new Error('missing'), { code: 'ENOENT' });
+  });
+  // Stop after executable discovery, before launching the real editor.
+  const configPath = path.join(dir, 'missing-build-config.json');
+  await assert.rejects(exportCocos({
+    projectDir: template, targetBaseDir: dir, platform: 'ios', configPath,
+  }), error => error.code === 'ENOENT' && error.path === configPath);
+  assert.deepEqual(checked, userInstall ? [systemExecutable, userExecutable] : [systemExecutable]);
+});
+
+test('export reports how to configure Creator when no default installation is available', async t => {
+  const dir = fixture(t);
+  const originalEnv = process.env.COCOS_CREATOR;
+  delete process.env.COCOS_CREATOR;
+  t.after(() => {
+    if (originalEnv === undefined) delete process.env.COCOS_CREATOR;
+    else process.env.COCOS_CREATOR = originalEnv;
+  });
+  t.mock.method(os, 'platform', () => 'darwin');
+  t.mock.method(fs.promises, 'access', async () => { throw Object.assign(new Error('missing'), { code: 'ENOENT' }); });
+  await assert.rejects(exportCocos({ projectDir: template, targetBaseDir: dir, platform: 'ios' }), /未找到 Cocos Creator 3\.8\.8.*--cocos-bin.*COCOS_CREATOR/);
+});
 
 test('init generates the real Cocos project with a scene and bridge, without other templates', async t => {
   const dir = fixture(t);
@@ -125,6 +164,11 @@ process.exit(36);
     const zip = new AdmZip(path.join(dir, `dist/dist.${platform}.dgz`));
     assert.ok(zip.getEntry(`${platform}/main.js`));
   }
+  const fromEnv = run(['build'], dir, { COCOS_CREATOR: creator });
+  assert.equal(fromEnv.status, 0, fromEnv.stderr);
+  const invalidOverride = run(['build', '--cocos-bin', path.join(dir, 'missing Creator')], dir, { COCOS_CREATOR: creator });
+  assert.equal(invalidOverride.status, 1);
+  assert.match(invalidOverride.stderr, /Cocos Creator 不可执行:.*missing Creator/);
   // A failed editor export must not reuse resources from the successful run.
   fs.writeFileSync(creator, `#!${process.execPath}\nprocess.exit(1);\n`, { mode: 0o755 });
   const failed = run(['build', '--cocos-bin', creator], dir);
@@ -133,12 +177,12 @@ process.exit(36);
   assert.equal(fs.existsSync(path.join(dir, '.htyf/cocos/ios/data')), false);
 });
 
-test('build fails without prompts for missing Creator or incompatible native exports', t => {
+test('build fails without prompts for unavailable Creator or incompatible native exports', t => {
   const dir = fixture(t);
   fs.cpSync(template, dir, { recursive: true });
-  const missing = run(['build'], dir, { COCOS_CREATOR: '' });
+  const missing = run(['build'], dir, { COCOS_CREATOR: path.join(dir, 'missing Creator') });
   assert.equal(missing.status, 1);
-  assert.match(missing.stderr, /COCOS_CREATOR/);
+  assert.match(missing.stderr, /Cocos Creator 不可执行:.*missing Creator/);
   const data = path.join(dir, 'export');
   nativeData(data, 'android');
   const mismatch = run(['build', '--cocos-data', data], dir);

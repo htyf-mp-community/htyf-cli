@@ -74,7 +74,7 @@ htyf --help
 
 可将 `htyf` 替换为 `npx @htyf-mp/cli` 或 `htyf-mp`。初始化必须提供 `--name`、`--display-name`、`--template`；模板支持 `taro`、`app`、`game`、`cocos` 及对应的 `*-template` 全名。目标目录已存在时失败，不覆盖项目。
 
-Cocos 通过 `htyf.type: "game"` 和 `htyf.engine: "cocos"` 识别。Creator 路径取 `--cocos-bin` 或 `COCOS_CREATOR`；构建配置默认 `build-cocos.json`，可用 `--cocos-config` 指定。导出后生成 `dist/dist.<平台>.dgz`，包内为 `app.json` 和对应平台的原生资源。`--cocos-data` 跳过 Creator，校验已有资源的引擎版本和平台后打包；该目录不能放在 `dist` 内。调试复用相同参数，并提供对应平台资源包的下载地址。
+Cocos 通过 `htyf.type: "game"` 和 `htyf.engine: "cocos"` 识别。Creator 路径依次取 `--cocos-bin`、`COCOS_CREATOR`，macOS 未指定时自动查找 `/Applications/Cocos/Creator/3.8.8/CocosCreator.app/Contents/MacOS/CocosCreator` 及用户 `~/Applications` 下的相同位置；显式指定的路径不可执行时立即报错。构建配置默认 `build-cocos.json`，可用 `--cocos-config` 指定。导出后生成 `dist/dist.<平台>.dgz`，包内为 `app.json` 和对应平台的原生资源。`--cocos-data` 跳过 Creator，校验已有资源的引擎版本和平台后打包；该目录不能放在 `dist` 内。调试复用相同参数，并提供对应平台资源包的下载地址。
 
 `--project` 默认当前目录，其他相对路径基于此目录解析。Godot 支持 `--godot-project` 指定内部项目目录；可执行文件依次取 `--godot-bin`、`GODOT_EDITOR`、缓存、内置默认路径，不可执行时立即失败。预设默认随平台选择 `iOS` 或 `Android`。
 
