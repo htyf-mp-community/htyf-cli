@@ -1,6 +1,6 @@
 {
   "name": "@htyf-mp/cli",
-  "version": "0.7.16",
+  "version": "0.7.17",
   "description": "红糖云服app小程序模板-cli",
   "type": "module",
   "bin": {

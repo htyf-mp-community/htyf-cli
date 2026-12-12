@@ -76,10 +76,10 @@ async function waitForWebH5Output(options = {}) {
 export async function mpDebugShell(newAppInfo, isGodot = false, buildOptions = {}) {
   try {
     // ========== 参数验证 ==========
-    // Godot 项目不需要 entry 字段，Web 类型也不需要；
-    // 仅普通小程序（非 Godot 且非 Web）需要 entry
+    // 原生游戏和 Web 项目不需要 RN entry。
+    const isCocos = newAppInfo.type === 'game' && newAppInfo.engine === 'cocos';
     const isWeb = newAppInfo.type === 'web';
-    if (!isGodot && !isWeb && !newAppInfo.entry) {
+    if (!isGodot && !isCocos && !isWeb && !newAppInfo.entry) {
       throw new Error('缺少必需的应用信息: entry');
     }
     let devH5Process = null;
@@ -138,7 +138,7 @@ export async function mpDebugShell(newAppInfo, isGodot = false, buildOptions = {
       // ========== 生成调试配置 ==========
       // 构建调试用的 URL
       const debugerAppUrlConfig = `http://${host}:${address.port}/app.json`;
-      const debugerZip = `http://${host}:${address.port}/dist.dgz`;
+      const debugerZip = `http://${host}:${address.port}/${path.basename(zipPath)}`;
       
       // 构建调试参数
       const args = {

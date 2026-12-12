@@ -30,7 +30,14 @@ export async function runCommand({ command, values, cleanType }) {
   if (values['godot-bin']) godot.godotBin = path.resolve(values['godot-bin']);
   if (values['godot-project']) godot.projectDir = path.resolve(values['godot-project']);
   if (values['godot-preset']) godot.preset = values['godot-preset'];
-  const buildOptions = { nonInteractive: true, godot };
+  const cocos = {};
+  if (values['cocos-bin']) cocos.cocosBin = path.resolve(values['cocos-bin']);
+  if (values['cocos-config']) cocos.configPath = path.resolve(values['cocos-config']);
+  if (values['cocos-data']) cocos.dataDir = path.resolve(values['cocos-data']);
+  if (Object.keys(cocos).length && !(appInfo.type === 'game' && appInfo.engine === 'cocos')) {
+    throw new Error('Cocos 参数要求 app.json 配置 type: game 和 engine: cocos');
+  }
+  const buildOptions = { nonInteractive: true, godot, cocos };
   if (values.version) {
     const { updateAppConfig } = await import('./utils-functions.mjs');
     if (!updateAppConfig(appInfo)) throw new Error('更新 app.json 失败');

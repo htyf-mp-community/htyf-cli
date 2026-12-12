@@ -26,6 +26,7 @@ npx @htyf-mp/cli
 3. **选择模板类型**：
    - `app-template`：React Native 应用小程序（对应 `type: 'app'`）。
    - `game-template`：Godot 游戏小程序（对应 `type: 'game'`）。
+   - `cocos-template`：Cocos Creator 3.8.8 游戏（`type: 'game'`、`engine: 'cocos'`）。
    - `taro-template`：Taro 小程序模板。
 4. 选择模板仓库镜像（当前默认使用 GitHub）。
 
@@ -36,7 +37,7 @@ CLI 会自动：
 - 生成 `app.json` 中的 `htyf` 配置（包含 `appid`、`name`、`zipUrl`、`appUrlConfig` 等）。
 - 将模板拷贝到你指定的项目目录中。
 
-> 各模板的具体用法，请参考生成项目根目录的 `README.md`。RN/Godot 模板在 htyf-cli 中维护；。
+> 各模板的具体用法，请参考生成项目根目录的 `README.md`。RN/Godot/Cocos 模板在 htyf-cli 中维护。
 
 AI 全量／增量迁移规则单独安装：[htyf-skills](https://github.com/htyf-mp-community/htyf-skills)。当前 CLI 的非交互命令和版本说明见 [仓库指南](https://github.com/htyf-mp-community/htyf-cli)。
 
@@ -59,13 +60,21 @@ htyf debug --project ./workspace/my-app
 htyf build --project ./my-game --version 1.0.0 --platform android \
   --godot-bin /path/to/godot --godot-preset Android
 
+# Cocos Creator 3.8.8 项目
+htyf init --name my-cocos --display-name 我的游戏 --template cocos
+htyf build --project ./my-cocos --platform ios --cocos-bin /path/to/CocosCreator
+# 或打包编辑器已导出的原生 data 目录
+htyf build --project ./my-cocos --platform android --cocos-data ./build/android/data
+
 # 指定清理范围；省略范围为 all，直接执行清理
 htyf clean build --project ./workspace/my-app
 htyf sync-deps --project ./workspace/my-app
 htyf --help
 ```
 
-可将 `htyf` 替换为 `npx @htyf-mp/cli` 或 `htyf-mp`。初始化必须提供 `--name`、`--display-name`、`--template`；模板支持 `taro`、`app`、`game` 及对应的 `*-template` 全名。目标目录已存在时失败，不覆盖项目。
+可将 `htyf` 替换为 `npx @htyf-mp/cli` 或 `htyf-mp`。初始化必须提供 `--name`、`--display-name`、`--template`；模板支持 `taro`、`app`、`game`、`cocos` 及对应的 `*-template` 全名。目标目录已存在时失败，不覆盖项目。
+
+Cocos 通过 `htyf.type: "game"` 和 `htyf.engine: "cocos"` 识别。Creator 路径取 `--cocos-bin` 或 `COCOS_CREATOR`；构建配置默认 `build-cocos.json`，可用 `--cocos-config` 指定。导出后生成 `dist/dist.<平台>.dgz`，包内为 `app.json` 和对应平台的原生资源。`--cocos-data` 跳过 Creator，校验已有资源的引擎版本和平台后打包；该目录不能放在 `dist` 内。调试复用相同参数，并提供对应平台资源包的下载地址。
 
 `--project` 默认当前目录，其他相对路径基于此目录解析。Godot 支持 `--godot-project` 指定内部项目目录；可执行文件依次取 `--godot-bin`、`GODOT_EDITOR`、缓存、内置默认路径，不可执行时立即失败。预设默认随平台选择 `iOS` 或 `Android`。
 
@@ -147,5 +156,5 @@ node src/index.mjs --clean cache   # 清理缓存文件
 
 > 不同模板下的 `app.json` 字段说明和推荐配置，可在各自模板目录的 README 中查看：  
 > - React Native 应用小程序：`_apps_temp_/README.md`  
-> - Godot 游戏小程序：`_game_temp_/README.md`  
+> - Godot 游戏小程序：`_godot_temp_/README.md`
 > - Web/H5 小程序：`_web_temp_/RADME.md`

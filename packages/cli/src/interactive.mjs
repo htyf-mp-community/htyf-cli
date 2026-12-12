@@ -178,7 +178,7 @@ async function Start(action) {
 
     // 检测是否为 Godot 项目（通过检查是否存在 project.godot 文件）
     const isGodot = fse.existsSync(path.join(projectPath, 'project.godot'));
-    Logger.info(`项目类型: ${isGodot ? 'Godot 游戏项目' : '普通小程序项目'}`);
+    Logger.info(`项目类型: ${appInfo?.engine === 'cocos' ? 'Cocos 游戏项目' : isGodot ? 'Godot 游戏项目' : '普通小程序项目'}`);
 
     if (!appInfo) {
       throw new Error('应用配置不存在，请先在app.json中配置htyf');

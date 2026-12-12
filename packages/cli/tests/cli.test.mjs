@@ -32,6 +32,9 @@ test('aliases and strict validation', () => {
   assert.equal(parseCliArgs(['--sync-deps']).command, 'sync-deps');
   assert.equal(parseCliArgs(['mp-build']).command, 'build');
   assert.equal(parseCliArgs(['init', '--name', 'my-app', '--display-name', '测试', '--template', 'taro']).values.template, 'taro-template');
+  for (const template of ['cocos', 'cocos-template']) {
+    assert.equal(parseCliArgs(['init', '--name', 'my-app', '--display-name', '测试', '--template', template]).values.template, 'cocos-template');
+  }
   for (const args of [ ['bogus'], ['build', '--platform', 'linux'], ['build', '--version', 'next'],
     ['init'], ['clean', '../outside'], ['build', '--name', 'oops'], ['--clean', '--sync-deps'], ['build', '--typo'] ]) {
     assert.throws(() => parseCliArgs(args), undefined, args.join(' '));
@@ -104,7 +107,7 @@ test('Godot automation options propagate; invalid executable fails without promp
 
 test('game template includes pinned Godot AI editor tooling and excludes it from exports', () => {
   const packageRoot = fileURLToPath(new URL('..', import.meta.url));
-  const gameTemplate = path.join(packageRoot, '_game_temp_');
+  const gameTemplate = path.join(packageRoot, '_godot_temp_');
   const project = fs.readFileSync(path.join(gameTemplate, 'project.godot'), 'utf8');
   const plugin = fs.readFileSync(path.join(gameTemplate, 'addons/godot_ai/plugin.cfg'), 'utf8');
   const integration = fs.readFileSync(path.join(gameTemplate, 'GODOT_AI.md'), 'utf8');
@@ -205,7 +208,8 @@ test('CLI webpack configuration passes shared versions to Module Federation', as
 for (const [kind, relativePath, repository] of [
   ['taro', 'packages/cli/_taro_temp_', 'htyf-cli'],
   ['app', 'packages/cli/_apps_temp_', 'htyf-cli'],
-  ['game', 'packages/cli/_game_temp_', 'htyf-cli'],
+  ['game', 'packages/cli/_godot_temp_', 'htyf-cli'],
+  ['cocos', 'packages/cli/_cocos_temp_', 'htyf-cli'],
 ]) test(`init creates ${kind} from its repository without prompting`, async t => {
   const dir = fixture(t);
   const { ProjectInitializer } = await import('../src/project-initializer.mjs');
@@ -229,6 +233,8 @@ for (const [kind, relativePath, repository] of [
     assert.equal(config.htyf.name, 'my-app');
     assert.equal(config.htyf.projectname, '测试');
     assert.match(config.htyf.appid, /^htyfapp/);
+    assert.equal(config.htyf.type, ['game', 'cocos'].includes(kind) ? 'game' : 'app');
+    assert.equal(config.htyf.engine, kind === 'cocos' ? 'cocos' : undefined);
   } finally {
     process.chdir(cwd);
   }

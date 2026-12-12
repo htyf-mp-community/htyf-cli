@@ -1,0 +1,22 @@
+{
+  "name": "htyf-cocos-game",
+  "version": "1.0.0",
+  "private": true,
+  "uuid": "424d3e51-993a-4f69-84fb-bdb6f93dd570",
+  "creator": {
+    "version": "3.8.8"
+  },
+  "scripts": {
+    "htyf": "htyf",
+    "build:ios": "htyf build --platform ios",
+    "build:android": "htyf build --platform android",
+    "debug:ios": "htyf debug --platform ios",
+    "debug:android": "htyf debug --platform android"
+  },
+  "devDependencies": {
+    "@htyf-mp/cli": "0.7.17"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}

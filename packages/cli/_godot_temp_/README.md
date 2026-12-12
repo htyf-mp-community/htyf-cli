@@ -35,7 +35,7 @@ yarn
 
 - **Godot 开发**
   - 使用 Godot 4.7.2 编辑和导出本模板。
-  - 使用 Godot 编辑器打开 `_game_temp_` 对应项目：
+  - 使用 Godot 编辑器打开 `_godot_temp_` 对应项目：
     - 修改场景、脚本（如 `demo.gd`、`godot-sdk.gd` 等）。
   - 所有游戏逻辑、UI 开发流程与普通 Godot 项目一致。
   - 模板已内置并启用 Godot AI v4.2.1，可让 Codex 等 MCP 客户端连接正在运行的 Godot 编辑器。首次使用前安装 `uv`，然后在 Godot AI Dock 中配置客户端。完整版本、校验、隐私和导出边界见 [`GODOT_AI.md`](GODOT_AI.md)。

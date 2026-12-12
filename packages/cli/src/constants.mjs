@@ -28,6 +28,7 @@ export const CONSTANTS = {
     TARO_TEMPLATE: 'taro-template',
     APP_TEMPLATE: 'app-template',
     GAME_TEMPLATE: 'game-template',
+    COCOS_TEMPLATE: 'cocos-template',
   }
 };
 

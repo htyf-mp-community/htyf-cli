@@ -25,11 +25,23 @@ npx --yes @htyf-mp/cli debug --non-interactive --platform ios
 
 | 仓库 | 内容 |
 | --- | --- |
-| [htyf-cli](https://github.com/htyf-mp-community/htyf-cli) | CLI；`packages/cli/_apps_temp_` RN 模板；`packages/cli/_game_temp_` Godot 模板 |
+| [htyf-cli](https://github.com/htyf-mp-community/htyf-cli) | CLI；`packages/cli/_apps_temp_` RN 模板；`packages/cli/_godot_temp_` Godot 模板；`packages/cli/_cocos_temp_` Cocos 模板 |
 | [htyf-taro](https://github.com/htyf-mp-community/htyf-taro) | Taro 平台插件、组件、运行时、样式工具与示例 |
 | [htyf-skills](https://github.com/htyf-mp-community/htyf-skills) | AI 全量／增量迁移规则与安装器 |
 
-`--template app` 创建 RN 项目；`--template game` 创建 Godot 游戏；`--template taro` 使用本仓库的 Taro 模板创建跨端项目。已有 Web 项目的构建流程仍保留，但当前初始化菜单不提供 Web 模板。
+`--template app` 创建 RN 项目；`--template game` 创建 Godot 游戏；`--template cocos` 创建 Cocos Creator 3.8.8 游戏；`--template taro` 使用本仓库的 Taro 模板创建跨端项目。已有 Web 项目的构建流程仍保留，但当前初始化菜单不提供 Web 模板。
+
+```sh
+npx --yes @htyf-mp/cli init --name my-cocos --display-name 我的游戏 --template cocos
+cd my-cocos
+npm install
+# 使用 Creator 3.8.8 打开当前目录；设置其可执行文件路径后打包
+export COCOS_CREATOR="/path/to/CocosCreator"
+npm run build:ios
+npm run build:android
+```
+
+Cocos 模板包含点击计数示例、存档和宿主消息桥，配置为 `type: "game"`、`engine: "cocos"`。`build` / `debug` 支持 `--cocos-bin`、`--cocos-config` 和 `--cocos-data`；后者直接打包同平台已有原生导出目录。完整用法见[模板说明](packages/cli/_cocos_temp_/README.md)。
 
 ## 自动化命令
 

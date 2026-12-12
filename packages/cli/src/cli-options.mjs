@@ -15,12 +15,15 @@ export const HELP = `红糖云服 CLI
   --non-interactive        显式要求非交互模式，必须指定子命令
   --name <名称>            init 必填，英文目录名称，如 my-app
   --display-name <名称>    init 必填，2–10 个中文、字母或数字
-  --template <模板>        init 必填：taro、app、game（也支持 *-template）
+  --template <模板>        init 必填：taro、app、game（Godot）、cocos（也支持 *-template）
   --version <x.y.z>        build/debug 使用的版本；省略则保留现有版本
   --platform <平台>        build/debug：ios（默认）或 android
   --godot-bin <文件>       Godot 可执行文件；也可使用 GODOT_EDITOR
   --godot-project <目录>   Godot 项目目录，默认自动检测
   --godot-preset <名称>    默认 iOS 或 Android
+  --cocos-bin <文件>       Creator 3.8.8 可执行文件；也可使用 COCOS_CREATOR
+  --cocos-config <文件>    Creator 构建配置，默认 build-cocos.json
+  --cocos-data <目录>      打包已有原生导出 data 目录，跳过 Creator 导出
   --debug                 详细日志（真机调试使用 debug 子命令）
   --help, -h              帮助
 
@@ -34,7 +37,7 @@ export function parseCliArgs(args, isTTY = Boolean(process.stdin.isTTY)) {
     'non-interactive': { type: 'boolean' }, clean: { type: 'boolean' },
     'sync-deps': { type: 'boolean' },
     ...Object.fromEntries(['project', 'name', 'display-name', 'template', 'version', 'platform',
-      'godot-bin', 'godot-project', 'godot-preset'].map(key => [key, { type: 'string' }]))
+      'godot-bin', 'godot-project', 'godot-preset', 'cocos-bin', 'cocos-config', 'cocos-data'].map(key => [key, { type: 'string' }]))
   }});
   if (values.help || positionals[0] === 'help') return { help: true };
   const commands = [...positionals];
@@ -50,8 +53,8 @@ export function parseCliArgs(args, isTTY = Boolean(process.stdin.isTTY)) {
   }
   const allowed = {
     init: ['name', 'display-name', 'template'],
-    build: ['version', 'platform', 'godot-bin', 'godot-project', 'godot-preset'],
-    debug: ['version', 'platform', 'godot-bin', 'godot-project', 'godot-preset'],
+    build: ['version', 'platform', 'godot-bin', 'godot-project', 'godot-preset', 'cocos-bin', 'cocos-config', 'cocos-data'],
+    debug: ['version', 'platform', 'godot-bin', 'godot-project', 'godot-preset', 'cocos-bin', 'cocos-config', 'cocos-data'],
     clean: ['clean'], 'sync-deps': ['sync-deps']
   };
   if (!Object.hasOwn(allowed, command)) throw new Error(`未知命令: ${command}`);
@@ -69,7 +72,7 @@ export function parseCliArgs(args, isTTY = Boolean(process.stdin.isTTY)) {
   if (command === 'init') {
     for (const key of ['name', 'display-name', 'template']) if (!values[key]) throw new Error(`init 缺少 --${key}`);
     values.template = values.template.replace(/-template$/, '') + '-template';
-    if (!['taro-template', 'app-template', 'game-template'].includes(values.template)) throw new Error('无效模板类型');
+    if (!['taro-template', 'app-template', 'game-template', 'cocos-template'].includes(values.template)) throw new Error('无效模板类型');
     if (!/^([a-z]+)(-[a-z0-9]+)*$/.test(values.name)) throw new Error('目录名称格式应为 my-app');
     if (!/^[\u4e00-\u9fa5a-zA-Z0-9]{2,10}$/.test(values['display-name'])) throw new Error('应用名称需为 2–10 个中文、字母或数字');
   }

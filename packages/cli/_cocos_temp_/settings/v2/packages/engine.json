@@ -1,0 +1,29 @@
+{
+  "__version__": "1.0.12",
+  "modules": {
+    "graphics": {
+      "pipeline": "legacy-pipeline"
+    },
+    "configs": {
+      "htyf": {
+        "name": "HTYF 2D",
+        "cache": {},
+        "flags": {},
+        "includeModules": [
+          "2d",
+          "base",
+          "gfx-webgl",
+          "gfx-webgl2",
+          "graphics",
+          "legacy-pipeline",
+          "ui"
+        ],
+        "noDeprecatedFeatures": {
+          "value": false,
+          "version": ""
+        }
+      }
+    },
+    "globalConfigKey": "htyf"
+  }
+}

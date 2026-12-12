@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import os from 'os';
+import { randomUUID } from 'node:crypto';
 import ora from 'ora';
 import { requireCjs } from './cjs.mjs';
 
@@ -194,8 +195,6 @@ export class ProjectInitializer {
       spinner.text = '正在处理模板...';
       this.processor.processTemplate(appRootPath, templateType);
 
-      const isGodot = templateType === CONSTANTS.TEMPLATE_TYPES.GAME_TEMPLATE;
-
       // 生成配置
       spinner.text = '正在生成项目配置...';
       const appid = this.config.generateAppId();
@@ -203,7 +202,7 @@ export class ProjectInitializer {
 
       // 根据模板类型设置 htyf.type（app / game / web）
       let appType = 'app';
-      if (templateType === CONSTANTS.TEMPLATE_TYPES.GAME_TEMPLATE) {
+      if ([CONSTANTS.TEMPLATE_TYPES.GAME_TEMPLATE, CONSTANTS.TEMPLATE_TYPES.COCOS_TEMPLATE].includes(templateType)) {
         appType = 'game';
       } else if (templateType === CONSTANTS.TEMPLATE_TYPES.APP_TEMPLATE) {
         appType = 'app';
@@ -211,6 +210,14 @@ export class ProjectInitializer {
         appType = 'app';
       }
       projectConfig.type = appType;
+      if (templateType === CONSTANTS.TEMPLATE_TYPES.COCOS_TEMPLATE) {
+        projectConfig.engine = 'cocos';
+        const packagePath = path.join(appRootPath, 'package.json');
+        const packageJson = JSON.parse(fs.readFileSync(packagePath, 'utf8'));
+        packageJson.name = appName;
+        packageJson.uuid = randomUUID();
+        fs.writeFileSync(packagePath, JSON.stringify(packageJson, null, 2) + '\n');
+      }
       // 写入配置文件
       const configPath = path.join(appRootPath, 'app.json');
       let existingConfig = {};
@@ -277,8 +284,12 @@ export class ProjectInitializer {
           commands.push(chalk.white(`  cd ${relativePath}`));
         }
 
-        if (templateType === CONSTANTS.TEMPLATE_TYPES.GAME_TEMPLATE) {
+        if ([CONSTANTS.TEMPLATE_TYPES.GAME_TEMPLATE, CONSTANTS.TEMPLATE_TYPES.COCOS_TEMPLATE].includes(templateType)) {
           commands.push(chalk.white('  npm install'));
+          if (templateType === CONSTANTS.TEMPLATE_TYPES.COCOS_TEMPLATE) {
+            commands.push(chalk.white('  # 使用 Cocos Creator 3.8.8 打开当前目录；构建前设置 COCOS_CREATOR'));
+            commands.push(chalk.white('  npm run build:ios  # 或 npm run build:android'));
+          }
         } else if (templateType === CONSTANTS.TEMPLATE_TYPES.TARO_TEMPLATE) {
           commands.push(
             chalk.white('  pnpm install'),

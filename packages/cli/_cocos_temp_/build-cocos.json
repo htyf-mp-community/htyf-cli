@@ -1,0 +1,30 @@
+{
+  "name": "HtyfCocosGame",
+  "platform": "ios",
+  "buildPath": "project://build",
+  "outputName": "ios",
+  "debug": false,
+  "sourceMaps": false,
+  "md5Cache": false,
+  "useSplashScreen": false,
+  "mainBundleCompressionType": "merge_dep",
+  "startScene": "748382b8-424b-4e15-8d06-22a3e18b9017",
+  "scenes": [
+    {
+      "url": "db://assets/scenes/main.scene",
+      "uuid": "748382b8-424b-4e15-8d06-22a3e18b9017"
+    }
+  ],
+  "packages": {
+    "ios": {
+      "packageName": "com.htyf.cocosdemo",
+      "skipUpdateXcodeProject": true
+    },
+    "android": {
+      "packageName": "com.htyf.cocosdemo",
+      "apiLevel": 26
+    }
+  },
+  "nativeCodeBundleMode": "asmjs",
+  "encrypted": false
+}

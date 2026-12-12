@@ -22,8 +22,12 @@ export class ProjectConfig {
         tempPath: 'packages/cli/_apps_temp_'
       },
       [CONSTANTS.TEMPLATE_TYPES.GAME_TEMPLATE]: {
-        name: 'game-template',
-        tempPath: 'packages/cli/_game_temp_'
+        name: 'game-template (Godot)',
+        tempPath: 'packages/cli/_godot_temp_'
+      },
+      [CONSTANTS.TEMPLATE_TYPES.COCOS_TEMPLATE]: {
+        name: 'cocos-template (Cocos Creator 3.8.8)',
+        tempPath: 'packages/cli/_cocos_temp_'
       },
     };
   }

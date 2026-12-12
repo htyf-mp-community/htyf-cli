@@ -1,0 +1,11 @@
+node_modules/
+library/
+temp/
+local/
+profiles/
+build/
+native/
+dist/
+.htyf/
+.DS_Store
+*.log

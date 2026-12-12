@@ -19,6 +19,7 @@ import { CommandExecutor } from './command-executor.mjs';
 import { getMiniAppScriptId } from './utils-functions.mjs';
 import { getProjectRoot, guessGodotProjectDir } from './utils.mjs';
 import { exportGodot, promptGodotOptions } from './export_godot.mjs';
+import { exportCocos } from './export_cocos.mjs';
 
 // 获取当前文件所在目录
 const __filename = fileURLToPath(import.meta.url);
@@ -223,12 +224,13 @@ export async function handleZip(inputPath, outputPath) {
  * }, false);
  */
 export async function mpBuildShell(newAppInfo, isGodot = false, buildOptions = {}) {
+  const isCocos = newAppInfo.type === 'game' && newAppInfo.engine === 'cocos';
   Logger.info(`开始构建小程序包...`);
   Logger.info(`应用: ${newAppInfo.name}`);
   Logger.info(`应用ID: ${newAppInfo.appid}`);
   Logger.info(`版本: ${newAppInfo.version}`);
   Logger.info(`平台: ${CONSTANTS.BUNDLE_PLATFORM}`);
-  Logger.info(`项目类型: ${isGodot ? 'Godot 游戏' : (newAppInfo?.type === 'web' ? 'Web 应用' : '普通小程序')}`);
+  Logger.info(`项目类型: ${isCocos ? 'Cocos 游戏' : isGodot ? 'Godot 游戏' : (newAppInfo?.type === 'web' ? 'Web 应用' : '普通小程序')}`);
   
   // ========== 参数验证 ==========
   if (!newAppInfo.name || !newAppInfo.appid || !newAppInfo.version) {
@@ -246,6 +248,12 @@ export async function mpBuildShell(newAppInfo, isGodot = false, buildOptions = {
   const mpOutputPath = CONSTANTS.MP_OUTPUT_DIR;
   if (!FileSystemUtils.ensureDirectory(mpOutputPath)) {
     throw new Error('无法创建输出目录');
+  }
+  if (isCocos && buildOptions.cocos?.dataDir) {
+    const relative = path.relative(await fse.realpath(mpOutputPath), await fse.realpath(buildOptions.cocos.dataDir));
+    if (relative === '' || (!relative.startsWith(`..${path.sep}`) && relative !== '..' && !path.isAbsolute(relative))) {
+      throw new Error('--cocos-data 不能位于 dist 输出目录中，请先将导出资源移到其他目录');
+    }
   }
 
   // ========== 应用配置准备 ==========
@@ -319,7 +327,18 @@ export async function mpBuildShell(newAppInfo, isGodot = false, buildOptions = {
 
   // ========== 执行构建 ==========
   try {
-    if (!isGodot && !isWeb) {
+    if (isCocos) {
+      await exportCocos({
+        projectDir: PROJECT_ROOT,
+        ...buildOptions.cocos,
+        platform: CONSTANTS.BUNDLE_PLATFORM,
+        targetBaseDir: outputPath,
+      });
+      distPackagePath = path.join(mpOutputPath, `dist.${CONSTANTS.BUNDLE_PLATFORM}.dgz`);
+      appJson.zipUrl = (newAppInfo.zipUrl || `${newAppInfo.host}/dist.${CONSTANTS.BUNDLE_PLATFORM}.dgz`)
+        .replaceAll('[PLATFORM]', CONSTANTS.BUNDLE_PLATFORM);
+      await fse.writeJson(appJsonPath, appJson, { spaces: 2 });
+    } else if (!isGodot && !isWeb) {
       // ========== 普通小程序构建流程 ==========
       Logger.info('使用 React Native 构建小程序包...');
       
@@ -416,7 +435,7 @@ export async function mpBuildShell(newAppInfo, isGodot = false, buildOptions = {
     // 将 app.json 复制到输出目录
     await fse.ensureDir(outputPath);
     await fse.copy(appJsonPath, path.join(outputPath, 'app.json'));
-    if (!isGodot && appType !== 'web') {
+    if (!isGodot && !isCocos && appType !== 'web') {
       fse.copyFileSync(path.join(outputPath, '../manifest.json'), path.join(outputPath, 'manifest.json'));
     }
     await generateBuildQrCode(outputPath, appJson);
