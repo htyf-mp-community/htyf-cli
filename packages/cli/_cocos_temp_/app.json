@@ -3,7 +3,7 @@
     "type": "game",
     "engine": "cocos",
     "name": "cocos-demo",
-    "version": "1.0.0",
+    "version": "1.0.3",
     "appid": "cocos-demo",
     "engines": "2.0.0",
     "rotate": "portrait",
