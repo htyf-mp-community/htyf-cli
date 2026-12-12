@@ -1,3 +1,4 @@
+import { t } from './i18n.mjs';
 import path from 'path';
 import fs from 'fs';
 import { requireCjs } from './cjs.mjs';
@@ -43,11 +44,11 @@ export function updateAppConfig(newConfig) {
     }
 
     fs.writeFileSync(configPath, JSON.stringify(_newConfig, undefined, 2), 'utf-8');
-    Logger.success(`配置文件已更新: ${configPath}`);
+    Logger.success(t`配置文件已更新: ${configPath}`);
 
     return true;
   } catch (error) {
-    Logger.error(`更新配置文件失败: ${error.message}`);
+    Logger.error(t`更新配置文件失败: ${error.message}`);
     return false;
   }
 }
@@ -72,7 +73,7 @@ export async function printQrcode(url) {
     let terminalStr = await QRCode.toString(url, { type: 'terminal', small: true });
     console.log(terminalStr);
   } catch (error) {
-    Logger.error(`生成二维码失败: ${error.message}`);
+    Logger.error(t`生成二维码失败: ${error.message}`);
   }
 }
 

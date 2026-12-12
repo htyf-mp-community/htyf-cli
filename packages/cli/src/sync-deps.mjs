@@ -1,3 +1,4 @@
+import { t } from './i18n.mjs';
 import path from 'path';
 import chalk from 'chalk';
 import { requireCjs } from './cjs.mjs';
@@ -82,11 +83,11 @@ export async function syncDepsShell(options = {}) {
   const packageJsonPath = path.join(projectPath, 'package.json');
 
   if (!fse.pathExistsSync(packageJsonPath)) {
-    throw new Error(`未找到 package.json: ${packageJsonPath}`);
+    throw new Error(t`未找到 package.json: ${packageJsonPath}`);
   }
 
   if (!fse.pathExistsSync(sharedOutputPath)) {
-    throw new Error(`未找到 shared-output.json: ${sharedOutputPath}`);
+    throw new Error(t`未找到 shared-output.json: ${sharedOutputPath}`);
   }
 
   const sharedVersions = fse.readJsonSync(sharedOutputPath);
@@ -94,11 +95,11 @@ export async function syncDepsShell(options = {}) {
   const changes = collectSyncChanges(packageJson, sharedVersions);
 
   if (changes.length === 0) {
-    Logger.success('所有相关依赖版本已与 shared-output.json 一致，无需同步');
+    Logger.success(t('所有相关依赖版本已与 shared-output.json 一致，无需同步'));
     return;
   }
 
-  Logger.info(`发现 ${changes.length} 个依赖需要同步：`);
+  Logger.info(t`发现 ${changes.length} 个依赖需要同步：`);
   for (const change of changes) {
     console.log(
       `  ${chalk.cyan(change.name)} ` +
@@ -108,12 +109,12 @@ export async function syncDepsShell(options = {}) {
   }
 
   const confirmed = skipConfirm || await confirm({
-    message: '确认将以上依赖版本同步为 shared-output.json 中的版本？',
+    message: t('确认将以上依赖版本同步为 shared-output.json 中的版本？'),
     default: true,
   });
 
   if (!confirmed) {
-    Logger.info('已取消同步操作');
+    Logger.info(t('已取消同步操作'));
     return;
   }
 
@@ -122,6 +123,6 @@ export async function syncDepsShell(options = {}) {
   }
 
   fse.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 });
-  Logger.success(`已同步 ${changes.length} 个依赖版本到 ${packageJsonPath}`);
-  Logger.info('请运行 npm install 或 pnpm install 安装更新后的依赖');
+  Logger.success(t`已同步 ${changes.length} 个依赖版本到 ${packageJsonPath}`);
+  Logger.info(t('请运行 npm install 或 pnpm install 安装更新后的依赖'));
 }

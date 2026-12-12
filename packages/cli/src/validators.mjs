@@ -1,3 +1,4 @@
+import { t } from './i18n.mjs';
 import si from 'systeminformation';
 import { requireCjs } from './cjs.mjs';
 
@@ -16,20 +17,20 @@ export class ConfigValidator {
     const requiredFields = ['productName', 'versionName', 'versionCode'];
     requiredFields.forEach(field => {
       if (!config[field]) {
-        errors.push(`缺少必需字段: ${field}`);
+        errors.push(t`缺少必需字段: ${field}`);
       }
     });
 
     // 平台配置检查
     if (config.iosBuild) {
       if (!config.iosBuild.appId) {
-        warnings.push('iOS配置缺少appId');
+        warnings.push(t('iOS配置缺少appId'));
       }
     }
 
     if (config.andBuild) {
       if (!config.andBuild.appId) {
-        warnings.push('Android配置缺少appId');
+        warnings.push(t('Android配置缺少appId'));
       }
     }
 
@@ -43,7 +44,7 @@ export class ConfigValidator {
         .find(i => lodash.get(i, 'default', false));
 
       if (!defaultNet || !defaultNet.ip4) {
-        return { isValid: false, error: '无法获取网络配置' };
+        return { isValid: false, error: t('无法获取网络配置') };
       }
 
       return {
@@ -52,7 +53,7 @@ export class ConfigValidator {
         interface: defaultNet.iface
       };
     } catch (error) {
-      Logger.error(`网络配置验证失败: ${error.message}`);
+      Logger.error(t`网络配置验证失败: ${error.message}`);
       return { isValid: false, error: error.message };
     }
   }
@@ -71,11 +72,11 @@ export class ConfigValidator {
     const isVersionCodeValid = VERSION_CODE_REGEX.test(versionCode);
 
     if (!isVersionNameValid) {
-      Logger.error(`版本名称格式错误: ${versionName}，应为 x.y.z 格式`);
+      Logger.error(t`版本名称格式错误: ${versionName}，应为 x.y.z 格式`);
     }
 
     if (!isVersionCodeValid) {
-      Logger.error(`版本代码格式错误: ${versionCode}，应为数字格式`);
+      Logger.error(t`版本代码格式错误: ${versionCode}，应为数字格式`);
     }
 
     return isVersionNameValid && isVersionCodeValid;

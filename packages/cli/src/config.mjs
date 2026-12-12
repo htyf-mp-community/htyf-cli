@@ -1,3 +1,4 @@
+import { validateAppName, validateDisplayName } from './name-validation.mjs';
 import md5 from 'md5';
 import { v4 as uuidv4 } from 'uuid';
 import { CONSTANTS } from './constants.mjs';
@@ -7,11 +8,6 @@ import { CONSTANTS } from './constants.mjs';
  */
 export class ProjectConfig {
   constructor() {
-    this.validators = {
-      appName: /^([a-z]+)(-[a-z0-9]+)*$/,
-      displayName: /^[\u4e00-\u9fa5a-zA-Z0-9]{2,10}$/
-    };
-
     this.templates = {
       [CONSTANTS.TEMPLATE_TYPES.TARO_TEMPLATE]: {
         name: 'taro-template',
@@ -33,11 +29,11 @@ export class ProjectConfig {
   }
 
   validateAppName(name) {
-    return this.validators.appName.test(name);
+    return validateAppName(name);
   }
 
   validateDisplayName(name) {
-    return this.validators.displayName.test(name);
+    return validateDisplayName(name);
   }
 
   generateAppId() {
@@ -52,6 +48,7 @@ export class ProjectConfig {
   createProjectConfig(appName, displayName, appid, rotate) {
     return {
       type: 'app',
+      version: '1.0.0',
       name: appName,
       rotate: rotate || 'portrait',
       projectname: displayName,

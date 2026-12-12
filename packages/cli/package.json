@@ -1,7 +1,7 @@
 {
   "name": "@htyf-mp/cli",
   "version": "0.7.18",
-  "description": "红糖云服app小程序模板-cli",
+  "description": "Create, build and debug HTYF mini-apps and games — English, 简体中文, 繁體中文",
   "type": "module",
   "bin": {
     "htyf": "src/index.mjs",
@@ -9,7 +9,7 @@
   },
   "files": [
     "src",
-    "README.md"
+    "README*.md"
   ],
   "scripts": {
     "start": "node src/index.mjs",

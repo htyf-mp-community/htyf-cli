@@ -1,3 +1,4 @@
+import { t } from './i18n.mjs';
 import path from 'node:path';
 import fse from 'fs-extra';
 import { fileURLToPath } from 'node:url';
@@ -32,7 +33,7 @@ function getSharedConfig() {
       const configPath = path.join(__dirname, './shared-output.json');
       sharedPkg = fse.pathExistsSync(configPath) ? fse.readJSONSync(configPath) : {};
     } catch (error) {
-      console.warn(`[HtyfModulesPlugin] 读取共享配置失败: ${error.message}`);
+      console.warn(t`[HtyfModulesPlugin] 读取共享配置失败: ${error.message}`);
       sharedPkg = {};
     }
   }
@@ -147,7 +148,7 @@ function formatErrorMessage(unsupportedPackages) {
   const lines = [
     '',
     ERROR_SEPARATOR,
-    '  红糖云服暂不支持以下第三方 native 组件',
+    t('  红糖云服暂不支持以下第三方 native 组件'),
     ERROR_SEPARATOR,
     '',
     ...unsupportedPackages.map((pkg, index) => `  ${index + 1}. ${pkg}`),
@@ -235,7 +236,7 @@ export class HtyfModulesPlugin {
           console.error(errorMessage);
 
           const error = new Error(
-            `发现 ${unsupportedPackages.length} 个不支持的第三方 native 组件。\n${errorMessage}`
+            t`发现 ${unsupportedPackages.length} 个不支持的第三方 native 组件。\n${errorMessage}`
           );
           error.unsupportedPackages = unsupportedPackages;
           callback(error);
@@ -402,7 +403,7 @@ export class HtyfModulesPlugin {
         { spaces: 2 }
       );
     } catch (error) {
-      throw new Error(`[HtyfModulesPlugin] 写入依赖报告失败: ${error.message}`);
+      throw new Error(t`[HtyfModulesPlugin] 写入依赖报告失败: ${error.message}`);
     }
   }
 

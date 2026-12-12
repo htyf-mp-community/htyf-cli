@@ -1,3 +1,4 @@
+import { t } from './i18n.mjs';
 /**
  * 构建模块
  * 负责小程序和 Godot 游戏的打包构建
@@ -45,9 +46,9 @@ async function copyDirContents(srcDir, destDir) {
  */
 async function runWebH5Build(mode = 'build') {
   const cmd = mode === 'dev' ? 'npm run dev:h5' : 'npm run build:h5';
-  Logger.info(`开始执行 Web H5 构建: ${cmd}`);
+  Logger.info(t`开始执行 Web H5 构建: ${cmd}`);
   await CommandExecutor.execute(cmd, {
-    description: `Web H5 ${mode === 'dev' ? '开发' : '构建'}`,
+    description: `Web H5 ${mode === 'dev' ? t('开发') : t('构建')}`,
     timeout: mode === 'dev' ? 120000 : 300000,
     showCommand: false,
   });
@@ -71,12 +72,12 @@ async function syncWebH5Output(projectDistRoot, zipInputDir) {
 
   const h5Dir = path.join(projectDistRoot, 'h5');
   if (await fse.pathExists(h5Dir)) {
-    Logger.info('检测到 taro H5 输出目录 ./dist/h5，复制其内容...');
+    Logger.info(t('检测到 taro H5 输出目录 ./dist/h5，复制其内容...'));
     await copyDirContents(h5Dir, zipInputDir);
     return;
   }
 
-  Logger.info('未检测到 ./dist/h5，尝试复制 ./dist 下的 H5 静态产物...');
+  Logger.info(t('未检测到 ./dist/h5，尝试复制 ./dist 下的 H5 静态产物...'));
   const entries = await fse.readdir(projectDistRoot);
 
   const excludeNames = new Set([
@@ -107,7 +108,7 @@ async function syncWebH5Output(projectDistRoot, zipInputDir) {
 async function generateBuildQrCode(outputPath, appJson) {
   const qrContent = appJson?.zipUrl || appJson?.appUrlConfig;
   if (!qrContent) {
-    Logger.warn('未配置 zipUrl/appUrlConfig，跳过二维码生成');
+    Logger.warn(t('未配置 zipUrl/appUrlConfig，跳过二维码生成'));
     return;
   }
 
@@ -116,7 +117,7 @@ async function generateBuildQrCode(outputPath, appJson) {
     width: 320,
     margin: 2
   });
-  Logger.success(`二维码已生成: ${qrFilePath}`);
+  Logger.success(t`二维码已生成: ${qrFilePath}`);
 }
 
 /** 在压缩包旁生成分享二维码，使用与 App 分享页一致的应用信息协议。 */
@@ -124,8 +125,8 @@ async function generateShareQrCode(outputPath, appJson) {
   const shareUrl = `https://mp.dagouzhi.com/share?data=${encodeURIComponent(JSON.stringify(appJson))}`;
   const qrFilePath = path.join(outputPath, 'qrcode.png');
   await QRCode.toFile(qrFilePath, shareUrl, { scale: 6, margin: 4 });
-  Logger.success(`分享二维码已生成: ${qrFilePath}`);
-  Logger.info(`分享链接: ${shareUrl}`);
+  Logger.success(t`分享二维码已生成: ${qrFilePath}`);
+  Logger.info(t`分享链接: ${shareUrl}`);
   console.log(await QRCode.toString(shareUrl, { type: 'terminal', small: true }));
 }
 
@@ -143,26 +144,26 @@ async function generateShareQrCode(outputPath, appJson) {
  * const zipPath = await handleZip('./dist', './dist.dgz');
  */
 export async function handleZip(inputPath, outputPath) {
-  Logger.info(`开始压缩文件夹: ${inputPath}`);
-  Logger.info(`输出文件: ${outputPath}`);
+  Logger.info(t`开始压缩文件夹: ${inputPath}`);
+  Logger.info(t`输出文件: ${outputPath}`);
 
   // 验证输入路径是否存在
   if (!(await fse.pathExists(inputPath))) {
-    throw new Error(`输入路径不存在: ${inputPath}`);
+    throw new Error(t`输入路径不存在: ${inputPath}`);
   }
 
   // 验证是否为目录
   const stats = await fse.stat(inputPath);
   if (!stats.isDirectory()) {
-    throw new Error(`输入路径不是目录: ${inputPath}`);
+    throw new Error(t`输入路径不是目录: ${inputPath}`);
   }
 
   // 检查目录是否为空
   const files = await fse.readdir(inputPath);
-  Logger.debug(`目录内容: ${files.length} 个文件/文件夹`);
+  Logger.debug(t`目录内容: ${files.length} 个文件/文件夹`);
 
   if (files.length === 0) {
-    Logger.warn(`警告: 目录为空，将创建空的zip文件`);
+    Logger.warn(t`警告: 目录为空，将创建空的zip文件`);
   }
 
   const zipPath = outputPath;
@@ -173,25 +174,25 @@ export async function handleZip(inputPath, outputPath) {
     await admzip.addLocalFolderPromise(inputPath, {
       filter: (filename) => {
         if (filename.endsWith('.map')) {
-          Logger.debug(`过滤文件: ${filename}`);
+          Logger.debug(t`过滤文件: ${filename}`);
           return false;
         }
-        Logger.debug(`添加文件: ${filename}`);
+        Logger.debug(t`添加文件: ${filename}`);
         return true;
       }
     });
 
     // 写入 ZIP 文件
     await admzip.writeZipPromise(zipPath);
-    Logger.success(`压缩完成: ${zipPath}`);
+    Logger.success(t`压缩完成: ${zipPath}`);
 
     // 显示压缩包大小
     const zipStats = await fse.stat(zipPath);
-    Logger.info(`ZIP文件大小: ${FileSystemUtils.formatFileSize(zipStats.size)}`);
+    Logger.info(t`ZIP文件大小: ${FileSystemUtils.formatFileSize(zipStats.size)}`);
 
     return zipPath;
   } catch (error) {
-    Logger.error(`压缩失败: ${error.message}`);
+    Logger.error(t`压缩失败: ${error.message}`);
     throw error;
   }
 }
@@ -225,34 +226,34 @@ export async function handleZip(inputPath, outputPath) {
  */
 export async function mpBuildShell(newAppInfo, isGodot = false, buildOptions = {}) {
   const isCocos = newAppInfo.type === 'game' && newAppInfo.engine === 'cocos';
-  Logger.info(`开始构建小程序包...`);
-  Logger.info(`应用: ${newAppInfo.name}`);
-  Logger.info(`应用ID: ${newAppInfo.appid}`);
-  Logger.info(`版本: ${newAppInfo.version}`);
-  Logger.info(`平台: ${CONSTANTS.BUNDLE_PLATFORM}`);
-  Logger.info(`项目类型: ${isCocos ? 'Cocos 游戏' : isGodot ? 'Godot 游戏' : (newAppInfo?.type === 'web' ? 'Web 应用' : '普通小程序')}`);
+  Logger.info(t`开始构建小程序包...`);
+  Logger.info(t`应用: ${newAppInfo.name}`);
+  Logger.info(t`应用ID: ${newAppInfo.appid}`);
+  Logger.info(t`版本: ${newAppInfo.version}`);
+  Logger.info(t`平台: ${CONSTANTS.BUNDLE_PLATFORM}`);
+  Logger.info(t`项目类型: ${isCocos ? t('Cocos 游戏') : isGodot ? t('Godot 游戏') : (newAppInfo?.type === 'web' ? t('Web 应用') : t('普通小程序'))}`);
   
   // ========== 参数验证 ==========
   if (!newAppInfo.name || !newAppInfo.appid || !newAppInfo.version) {
-    throw new Error('缺少必需的应用信息: name, appid, version');
+    throw new Error(t('缺少必需的应用信息: name, appid, version'));
   }
   
   // ========== 目录准备 ==========
   // 创建临时目录（用于存放构建过程中的临时文件）
   const tempPath = CONSTANTS.TEMP_DIR;
   if (!FileSystemUtils.ensureDirectory(tempPath)) {
-    throw new Error('无法创建临时目录');
+    throw new Error(t('无法创建临时目录'));
   }
 
   // 创建输出目录（最终构建产物存放位置）
   const mpOutputPath = CONSTANTS.MP_OUTPUT_DIR;
   if (!FileSystemUtils.ensureDirectory(mpOutputPath)) {
-    throw new Error('无法创建输出目录');
+    throw new Error(t('无法创建输出目录'));
   }
   if (isCocos && buildOptions.cocos?.dataDir) {
     const relative = path.relative(await fse.realpath(mpOutputPath), await fse.realpath(buildOptions.cocos.dataDir));
     if (relative === '' || (!relative.startsWith(`..${path.sep}`) && relative !== '..' && !path.isAbsolute(relative))) {
-      throw new Error('--cocos-data 不能位于 dist 输出目录中，请先将导出资源移到其他目录');
+      throw new Error(t('--cocos-data 不能位于 dist 输出目录中，请先将导出资源移到其他目录'));
     }
   }
 
@@ -303,7 +304,7 @@ export async function mpBuildShell(newAppInfo, isGodot = false, buildOptions = {
 
   // ========== 清空输出目录 ==========
   // 确保每次构建都是干净的状态，避免旧文件残留
-  Logger.info('清空输出目录...');
+  Logger.info(t('清空输出目录...'));
   await fse.ensureDir(outputPath);
   await fse.emptyDir(outputPath);
   
@@ -315,7 +316,7 @@ export async function mpBuildShell(newAppInfo, isGodot = false, buildOptions = {
     if (stats.isFile()) {
       // 如果是文件，删除它
       await fse.remove(buildPath);
-      Logger.info(`已删除文件: ${buildPath}`);
+      Logger.info(t`已删除文件: ${buildPath}`);
     }
     // 确保是目录并清空
     await fse.ensureDir(buildPath);
@@ -340,7 +341,7 @@ export async function mpBuildShell(newAppInfo, isGodot = false, buildOptions = {
       await fse.writeJson(appJsonPath, appJson, { spaces: 2 });
     } else if (!isGodot && !isWeb) {
       // ========== 普通小程序构建流程 ==========
-      Logger.info('使用 React Native 构建小程序包...');
+      Logger.info(t('使用 React Native 构建小程序包...'));
       
       // 计算 react-native CLI 路径
       const reactNativePath = path.resolve(__dirname, '../../../.bin/react-native');
@@ -374,13 +375,13 @@ export async function mpBuildShell(newAppInfo, isGodot = false, buildOptions = {
       ].join(' ');
       console.log('command', command);
       await CommandExecutor.execute(command, {
-        description: '构建小程序包',
+        description: t('构建小程序包'),
         timeout: 120000,  // 2 分钟超时
         showCommand: false
       });
     } else if (isGodot) {
       // ========== Godot 游戏构建流程 ==========
-      Logger.info('检测到 Godot 项目，开始执行 Godot 导出流程...');
+      Logger.info(t('检测到 Godot 项目，开始执行 Godot 导出流程...'));
       
       // 根据平台常量确定默认平台
       const defaultPlatform = ['android', 'ios'].includes(CONSTANTS.BUNDLE_PLATFORM) 
@@ -421,7 +422,7 @@ export async function mpBuildShell(newAppInfo, isGodot = false, buildOptions = {
         await runWebH5Build('build');
         await syncWebH5Output(mpOutputPath, outputPath);
       } else {
-        Logger.info('跳过 Web H5 构建（debug 模式），仅打包 app.json');
+        Logger.info(t('跳过 Web H5 构建（debug 模式），仅打包 app.json'));
         // 保证 zipInputDir 存在，后续还要写 app.json/qrcode
         await fse.ensureDir(outputPath);
         await fse.emptyDir(outputPath);
@@ -442,11 +443,11 @@ export async function mpBuildShell(newAppInfo, isGodot = false, buildOptions = {
 
     // 压缩输出目录为最终包
     const zipPath = await handleZip(outputPath, distPackagePath);
-    Logger.success(`压缩包已创建: ${zipPath}`);
+    Logger.success(t`压缩包已创建: ${zipPath}`);
     await generateShareQrCode(mpOutputPath, appJson);
     return zipPath;
   } catch (error) {
-    Logger.error(`小程序构建失败: ${error.message}`);
+    Logger.error(t`小程序构建失败: ${error.message}`);
     throw error;
   }
 }

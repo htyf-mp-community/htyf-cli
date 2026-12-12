@@ -1,3 +1,4 @@
+import { t } from './i18n.mjs';
 /**
  * 调试模块
  * 负责启动小程序真机调试服务器
@@ -80,7 +81,7 @@ export async function mpDebugShell(newAppInfo, isGodot = false, buildOptions = {
     const isCocos = newAppInfo.type === 'game' && newAppInfo.engine === 'cocos';
     const isWeb = newAppInfo.type === 'web';
     if (!isGodot && !isCocos && !isWeb && !newAppInfo.entry) {
-      throw new Error('缺少必需的应用信息: entry');
+      throw new Error(t('缺少必需的应用信息: entry'));
     }
     let devH5Process = null;
     if (isWeb) {
@@ -93,26 +94,26 @@ export async function mpDebugShell(newAppInfo, isGodot = false, buildOptions = {
     // Web 真机调试：等待 taro 首次编译产物就绪
     // 这样后续生成的 dist/app.json 与 dist/dist.dgz 不容易被覆盖/删除。
     if (isWeb) {
-      Logger.info('等待 Web H5 首次编译完成...');
+      Logger.info(t('等待 Web H5 首次编译完成...'));
       const ok = await waitForWebH5Output();
       if (!ok) {
-        Logger.warn('等待 Web H5 产物超时，将继续生成调试用 dist 资源');
+        Logger.warn(t('等待 Web H5 产物超时，将继续生成调试用 dist 资源'));
       }
     }
 
     // ========== 构建小程序包 ==========
-    Logger.info('开始构建小程序包...');
+    Logger.info(t('开始构建小程序包...'));
     const zipPath = await mpBuildShell(newAppInfo, isGodot, { ...buildOptions, skipWebBuild: isWeb });
     const assetsPath = path.dirname(zipPath);
     const appJsonPath = path.join(assetsPath, 'app.json');
 
-    Logger.info(`资源路径: ${assetsPath}`);
+    Logger.info(t`资源路径: ${assetsPath}`);
     const applocaljson = fse.readJsonSync(appJsonPath);
 
     // ========== 网络配置验证 ==========
     const networkValidation = await ConfigValidator.validateNetworkConfig();
     if (!networkValidation.isValid) {
-      throw new Error(`网络配置验证失败: ${networkValidation.error}`);
+      throw new Error(t`网络配置验证失败: ${networkValidation.error}`);
     }
 
     // ========== 启动调试服务器 ==========
@@ -166,11 +167,11 @@ export async function mpDebugShell(newAppInfo, isGodot = false, buildOptions = {
       // ========== 显示调试信息 ==========
       console.log('\n');
       console.log(boxen(
-        gradient.rainbow('小程序真机调试') + '\n\n' +
-        chalk.cyan('服务器地址: ') + chalk.white(`${host}:${address.port}`) + '\n' +
-        chalk.cyan('应用名称: ') + chalk.white(applocaljson.name) + '\n' +
-        chalk.cyan('应用ID: ') + chalk.white(applocaljson.appid) + '\n' +
-        chalk.cyan('版本: ') + chalk.white(applocaljson.version),
+        gradient.rainbow(t('小程序真机调试')) + '\n\n' +
+        chalk.cyan(t('服务器地址: ')) + chalk.white(`${host}:${address.port}`) + '\n' +
+        chalk.cyan(t('应用名称: ')) + chalk.white(applocaljson.name) + '\n' +
+        chalk.cyan(t('应用ID: ')) + chalk.white(applocaljson.appid) + '\n' +
+        chalk.cyan(t('版本: ')) + chalk.white(applocaljson.version),
         {
           padding: 1,
           margin: 1,
@@ -180,25 +181,25 @@ export async function mpDebugShell(newAppInfo, isGodot = false, buildOptions = {
       ));
 
       // 显示调试配置 JSON
-      console.log('\n' + chalk.yellow('调试配置:'));
+      console.log('\n' + chalk.yellow(t('调试配置:')));
       console.log(JSON.stringify(args, undefined, 2));
 
       // 显示调试链接
-      console.log('\n' + chalk.green('调试链接:'));
+      console.log('\n' + chalk.green(t('调试链接:')));
       console.log(qrcodeUrl);
 
       // 显示二维码
-      console.log('\n' + chalk.blue('二维码:'));
+      console.log('\n' + chalk.blue(t('二维码:')));
       printQrcode(qrcodeUrl);
 
-      Logger.info('调试服务器已启动，按 Ctrl+C 停止');
+      Logger.info(t('调试服务器已启动，按 Ctrl+C 停止'));
     });
 
     // ========== 优雅关闭处理 ==========
     // 移除全局的信号处理，添加专用的服务器关闭处理
     // 这样可以确保服务器能够正确关闭，避免资源泄漏
     const handleShutdown = () => {
-      Logger.info('\n正在关闭调试服务器...');
+      Logger.info(t('\n正在关闭调试服务器...'));
       let isClosed = false;
 
       // 优先停止 Web H5 dev server（debug 进程）
@@ -219,7 +220,7 @@ export async function mpDebugShell(newAppInfo, isGodot = false, buildOptions = {
       server.close(() => {
         if (!isClosed) {
           isClosed = true;
-          Logger.success('调试服务器已关闭');
+          Logger.success(t('调试服务器已关闭'));
           process.exit(0);
         }
       });
@@ -229,7 +230,7 @@ export async function mpDebugShell(newAppInfo, isGodot = false, buildOptions = {
       setTimeout(() => {
         if (!isClosed) {
           isClosed = true;
-          Logger.warn('强制退出...');
+          Logger.warn(t('强制退出...'));
           process.exit(0);
         }
       }, 3000);
@@ -243,7 +244,7 @@ export async function mpDebugShell(newAppInfo, isGodot = false, buildOptions = {
     process.once('SIGTERM', handleShutdown);  // 终止信号
 
   } catch (error) {
-    Logger.error(`小程序调试失败: ${error.message}`);
+    Logger.error(t`小程序调试失败: ${error.message}`);
     process.exit(1);
   }
 }

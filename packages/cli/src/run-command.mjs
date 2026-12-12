@@ -1,7 +1,12 @@
+import { t } from './i18n.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 
 export async function runCommand({ command, values, cleanType }) {
+  if (command === 'doctor') {
+    const { doctor } = await import('./doctor.mjs');
+    return doctor({ json: values.json });
+  }
   if (command === 'init') {
     const { ProjectInitializer } = await import('./project-initializer.mjs');
     return new ProjectInitializer().initialize({
@@ -19,10 +24,10 @@ export async function runCommand({ command, values, cleanType }) {
   }
   const config = JSON.parse(fs.readFileSync('app.json', 'utf8'));
   if (!config.htyf || typeof config.htyf !== 'object' || Array.isArray(config.htyf)) {
-    throw new Error('请先在 app.json 中配置 htyf');
+    throw new Error(t('请先在 app.json 中配置 htyf'));
   }
   const appInfo = { ...config.htyf, version: values.version || config.htyf.version };
-  if (!/^\d+\.\d+\.\d+$/.test(appInfo.version || '')) throw new Error('缺少有效版本，请指定 --version x.y.z');
+  if (!/^\d+\.\d+\.\d+$/.test(appInfo.version || '')) throw new Error(t('缺少有效版本，请指定 --version x.y.z'));
   const { CONSTANTS } = await import('./constants.mjs');
   CONSTANTS.BUNDLE_PLATFORM = values.platform || 'ios';
   const isGodot = fs.existsSync('project.godot');
@@ -35,17 +40,17 @@ export async function runCommand({ command, values, cleanType }) {
   if (values['cocos-config']) cocos.configPath = path.resolve(values['cocos-config']);
   if (values['cocos-data']) cocos.dataDir = path.resolve(values['cocos-data']);
   if (Object.keys(cocos).length && !(appInfo.type === 'game' && appInfo.engine === 'cocos')) {
-    throw new Error('Cocos 参数要求 app.json 配置 type: game 和 engine: cocos');
+    throw new Error(t('Cocos 参数要求 app.json 配置 type: game 和 engine: cocos'));
   }
   const buildOptions = { nonInteractive: true, godot, cocos };
   if (values.version) {
     const { updateAppConfig } = await import('./utils-functions.mjs');
-    if (!updateAppConfig(appInfo)) throw new Error('更新 app.json 失败');
+    if (!updateAppConfig(appInfo)) throw new Error(t('更新 app.json 失败'));
   }
   if (command === 'build') {
     const { mpBuildShell } = await import('./build.mjs');
     const artifact = await mpBuildShell(appInfo, isGodot, buildOptions);
-    console.log(`构建产物: ${artifact}`);
+    console.log(t`构建产物: ${artifact}`);
     return;
   }
   const { mpDebugShell } = await import('./debug.mjs');

@@ -1,3 +1,4 @@
+import { t } from './i18n.mjs';
 import fs from 'fs';
 import path from 'path';
 import { requireCjs } from './cjs.mjs';
@@ -12,10 +13,10 @@ export class FileSystemUtils {
   static ensureDirectory(dirPath) {
     try {
       fse.ensureDirSync(dirPath);
-      Logger.debug(`目录已确保存在: ${dirPath}`);
+      Logger.debug(t`目录已确保存在: ${dirPath}`);
       return true;
     } catch (error) {
-      Logger.error(`创建目录失败: ${dirPath}`, error.message);
+      Logger.error(t`创建目录失败: ${dirPath}`, error.message);
       return false;
     }
   }
@@ -24,11 +25,11 @@ export class FileSystemUtils {
     try {
       if (fs.existsSync(dirPath)) {
         fse.removeSync(dirPath);
-        Logger.info(`目录已清理: ${dirPath}`);
+        Logger.info(t`目录已清理: ${dirPath}`);
       }
       return true;
     } catch (error) {
-      Logger.error(`清理目录失败: ${dirPath}`, error.message);
+      Logger.error(t`清理目录失败: ${dirPath}`, error.message);
       return false;
     }
   }
@@ -38,12 +39,12 @@ export class FileSystemUtils {
       if (fs.existsSync(filePath)) {
         const backupPath = `${filePath}.backup.${Date.now()}`;
         fse.copySync(filePath, backupPath);
-        Logger.info(`文件已备份: ${backupPath}`);
+        Logger.info(t`文件已备份: ${backupPath}`);
         return backupPath;
       }
       return null;
     } catch (error) {
-      Logger.error(`备份文件失败: ${filePath}`, error.message);
+      Logger.error(t`备份文件失败: ${filePath}`, error.message);
       return null;
     }
   }
@@ -77,7 +78,7 @@ export class FileSystemUtils {
       const entries = fs.readdirSync(dirPath);
       return entries.length === 0;
     } catch (error) {
-      Logger.warn(`读取目录内容失败: ${dirPath}`, error.message);
+      Logger.warn(t`读取目录内容失败: ${dirPath}`, error.message);
       return false;
     }
   }
@@ -108,7 +109,7 @@ export class FileSystemUtils {
         }
       }
     } catch (error) {
-      Logger.warn(`计算目录大小失败: ${dirPath}`, error.message);
+      Logger.warn(t`计算目录大小失败: ${dirPath}`, error.message);
     }
     return size;
   }

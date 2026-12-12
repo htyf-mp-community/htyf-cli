@@ -1,3 +1,4 @@
+import { t } from './i18n.mjs';
 import ora from 'ora';
 import { requireCjs } from './cjs.mjs';
 
@@ -15,7 +16,7 @@ export class CommandExecutor {
       fatal = true,
       timeout = CONSTANTS.DEFAULT_TIMEOUT,
       retryCount = CONSTANTS.MAX_RETRY_COUNT,
-      description = '执行命令',
+      description = t('执行命令'),
       showCommand = false
     } = options;
 
@@ -32,11 +33,11 @@ export class CommandExecutor {
     try {
       for (let attempt = 1; attempt <= retryCount; attempt++) {
         try {
-          Logger.debug(`执行命令 (尝试 ${attempt}/${retryCount}): ${command}`);
+          Logger.debug(t`执行命令 (尝试 ${attempt}/${retryCount}): ${command}`);
 
           const result = await new Promise((resolve, reject) => {
             const timeoutId = setTimeout(() => {
-              reject(new Error(`命令执行超时 (${timeout}ms)`));
+              reject(new Error(t`命令执行超时 (${timeout}ms)`));
             }, timeout);
 
             shell.exec(command, {
@@ -52,11 +53,11 @@ export class CommandExecutor {
           if (result.code === 0) {
             process.removeListener('SIGINT', cleanup);
             process.removeListener('SIGTERM', cleanup);
-            spinner.succeed(`${description} 成功`);
-            Logger.debug(`命令输出: ${result.stdout}`);
+            spinner.succeed(t`${description} 成功`);
+            Logger.debug(t`命令输出: ${result.stdout}`);
             return result;
           } else {
-            throw new Error(`命令执行失败，退出码: ${result.code}, 错误: ${result.stderr}`);
+            throw new Error(t`命令执行失败，退出码: ${result.code}, 错误: ${result.stderr}`);
           }
         } catch (error) {
           // 如果是用户中断，直接退出
@@ -70,15 +71,15 @@ export class CommandExecutor {
           if (attempt === retryCount) {
             process.removeListener('SIGINT', cleanup);
             process.removeListener('SIGTERM', cleanup);
-            spinner.fail(`${description} 失败 (${retryCount} 次尝试后)`);
-            Logger.error(`命令执行失败: ${error.message}`);
+            spinner.fail(t`${description} 失败 (${retryCount} 次尝试后)`);
+            Logger.error(t`命令执行失败: ${error.message}`);
 
             if (fatal) {
               process.exit(1);
             }
             throw error;
           } else {
-            Logger.warn(`命令执行失败，准备重试 (${attempt}/${retryCount}): ${error.message}`);
+            Logger.warn(t`命令执行失败，准备重试 (${attempt}/${retryCount}): ${error.message}`);
             await new Promise(resolve => setTimeout(resolve, 1000 * attempt)); // 递增延迟
           }
         }
@@ -92,7 +93,7 @@ export class CommandExecutor {
   }
 
   static async executeWithProgress(command, options = {}) {
-    const { description = '执行命令', progressCallback } = options;
+    const { description = t('执行命令'), progressCallback } = options;
 
     return new Promise((resolve, reject) => {
       const child = shell.exec(command, {
@@ -112,21 +113,21 @@ export class CommandExecutor {
 
       child.stderr?.on('data', (data) => {
         output += data;
-        Logger.warn(`命令输出: ${data}`);
+        Logger.warn(t`命令输出: ${data}`);
       });
 
       child.on('close', (code) => {
         if (code === 0) {
-          Logger.success(`${description} 完成`);
+          Logger.success(t`${description} 完成`);
           resolve({ code, output });
         } else {
-          Logger.error(`${description} 失败，退出码: ${code}`);
-          reject(new Error(`命令执行失败，退出码: ${code}`));
+          Logger.error(t`${description} 失败，退出码: ${code}`);
+          reject(new Error(t`命令执行失败，退出码: ${code}`));
         }
       });
 
       child.on('error', (error) => {
-        Logger.error(`${description} 出错: ${error.message}`);
+        Logger.error(t`${description} 出错: ${error.message}`);
         reject(error);
       });
     });

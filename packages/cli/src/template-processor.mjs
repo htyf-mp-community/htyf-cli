@@ -1,3 +1,4 @@
+import { t } from './i18n.mjs';
 import fs from 'fs';
 import path from 'path';
 import { execa } from 'execa';
@@ -15,27 +16,27 @@ export class TemplateProcessor {
   }
 
   async cloneRepository(repoUrl, tmpdir, options = {}) {
-    Logger.info('正在克隆模板仓库...');
-    Logger.debug(`仓库地址: ${repoUrl}`);
-    Logger.debug(`目标目录: ${tmpdir}`);
+    Logger.info(t('正在克隆模板仓库...'));
+    Logger.debug(t`仓库地址: ${repoUrl}`);
+    Logger.debug(t`目标目录: ${tmpdir}`);
     
     try {
       await execa('git', ['clone', '--depth', '1', repoUrl, tmpdir], {
         timeout: 60000, // 60秒超时
         ...(options.nonInteractive ? { env: { GIT_TERMINAL_PROMPT: '0', GCM_INTERACTIVE: 'never' } } : {})
       });
-      Logger.success('模板仓库克隆完成');
+      Logger.success(t('模板仓库克隆完成'));
     } catch (error) {
       if (error.code === 'ENOTFOUND') {
-        throw new Error('网络连接失败，请检查网络连接或尝试使用其他镜像源');
+        throw new Error(t('网络连接失败，请检查网络连接或尝试使用其他镜像源'));
       } else if (error.code === 'ECONNREFUSED') {
-        throw new Error('连接被拒绝，请检查防火墙设置或网络配置');
+        throw new Error(t('连接被拒绝，请检查防火墙设置或网络配置'));
       } else if (error.exitCode === 128) {
-        throw new Error('Git仓库访问失败，请检查仓库地址是否正确');
+        throw new Error(t('Git仓库访问失败，请检查仓库地址是否正确'));
       } else if (error.signal === 'SIGTERM' || error.timedOut) {
-        throw new Error('克隆操作超时，请检查网络连接或稍后重试');
+        throw new Error(t('克隆操作超时，请检查网络连接或稍后重试'));
       } else {
-        throw new Error(`克隆失败: ${error.message}`);
+        throw new Error(t`克隆失败: ${error.message}`);
       }
     }
   }
@@ -64,10 +65,10 @@ export class TemplateProcessor {
       try {
         if (fs.existsSync(pathToRemove)) {
           fse.removeSync(pathToRemove);
-          Logger.debug(`已移除: ${pathToRemove}`);
+          Logger.debug(t`已移除: ${pathToRemove}`);
         }
       } catch (err) {
-        Logger.warn(`移除失败: ${pathToRemove}`, err.message);
+        Logger.warn(t`移除失败: ${pathToRemove}`, err.message);
       }
     });
   }
@@ -75,7 +76,7 @@ export class TemplateProcessor {
   processTemplate(appRootPath, templateType) {
     const template = this.config.templates[templateType];
     if (!template) {
-      throw new Error(`不支持的模板类型: ${templateType}`);
+      throw new Error(t`不支持的模板类型: ${templateType}`);
     }
 
     const tempPath = path.join(appRootPath, '__TEMP__');

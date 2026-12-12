@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { t } from './i18n.mjs';
 
 /**
  * Godot 导出模块
@@ -209,7 +210,7 @@ async function checkAndMergeExportPresets(projectRoot) {
   const templateExists = fs.existsSync(TEMPLATE_EXPORT_PRESETS_PATH);
   
   if (!templateExists) {
-    console.warn(`警告: 模板文件 ${TEMPLATE_EXPORT_PRESETS_PATH} 不存在，跳过配置合并`);
+    console.warn(t`警告: 模板文件 ${TEMPLATE_EXPORT_PRESETS_PATH} 不存在，跳过配置合并`);
     return;
   }
   
@@ -286,42 +287,42 @@ export async function promptGodotOptions(defaults = {}) {
     };
   }
 
-  if (defaults.nonInteractive) throw new Error('缺少 Godot 导出参数');
+  if (defaults.nonInteractive) throw new Error(t('缺少 Godot 导出参数'));
 
   // 通过交互式命令行获取用户输入
   const answers = await inquirer.prompt([
     {
       type: 'input',
       name: 'targetBaseDir',
-      message: '请输入导出目标根目录 (项目 dist 目录):',
+      message: t('请输入导出目标根目录 (项目 dist 目录):'),
       default: defaults.targetBaseDir || path.resolve(process.cwd(), './dist'),
-      validate: (input) => !!input.trim() || '目标根目录不能为空'
+      validate: (input) => !!input.trim() || t('目标根目录不能为空')
     },
     {
       type: 'input',
       name: 'projectDir',
-      message: '请输入 Godot 项目目录:',
+      message: t('请输入 Godot 项目目录:'),
       default: defaults.projectDir || process.cwd(),
-      validate: (input) => !!input.trim() || '项目目录不能为空'
+      validate: (input) => !!input.trim() || t('项目目录不能为空')
     },
     {
       type: 'input',
       name: 'name',
-      message: '请输入导出文件名称 (不含扩展名):',
+      message: t('请输入导出文件名称 (不含扩展名):'),
       default: defaults.name || 'GodotExport',
-      validate: (input) => !!input.trim() || '导出文件名称不能为空'
+      validate: (input) => !!input.trim() || t('导出文件名称不能为空')
     },
     {
       type: 'input',
       name: 'preset',
-      message: '请输入 Godot 导出预设名称:',
+      message: t('请输入 Godot 导出预设名称:'),
       default: defaults.preset || '',
-      validate: (input) => !!input.trim() || '导出预设名称不能为空'
+      validate: (input) => !!input.trim() || t('导出预设名称不能为空')
     },
     {
       type: 'list',
       name: 'platform',
-      message: '请选择导出平台:',
+      message: t('请选择导出平台:'),
       choices: [
         { name: 'iOS', value: PLATFORMS.IOS },
         { name: 'Android', value: PLATFORMS.ANDROID }
@@ -407,9 +408,9 @@ async function promptForGodotBinaryPath(defaultPath) {
     {
       type: 'input',
       name: 'godotPath',
-      message: '请输入 Godot Editor 可执行文件路径:',
+      message: t('请输入 Godot Editor 可执行文件路径:'),
       default: defaultPath,
-      validate: (input) => !!input.trim() || '路径不能为空'
+      validate: (input) => !!input.trim() || t('路径不能为空')
     }
   ]);
 
@@ -438,7 +439,7 @@ async function resolveGodotBinary(options = {}) {
 
   // 验证路径是否可执行
   if (!isExecutable(godotPath)) {
-    throw new Error(`Godot 二进制文件不可执行: ${godotPath}`);
+    throw new Error(t`Godot 二进制文件不可执行: ${godotPath}`);
   }
 
   // 保存用户输入作为下次的默认值

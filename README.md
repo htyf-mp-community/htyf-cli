@@ -1,3 +1,5 @@
+[English CLI guide](packages/cli/README.md) · [简体中文](packages/cli/README.zh-CN.md) · [繁體中文](packages/cli/README.zh-TW.md)
+
 # HTYF CLI
 
 红糖云服项目的初始化、资源打包、真机调试、清理和依赖同步工具。

@@ -7,6 +7,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseCliArgs } from '../src/cli-options.mjs';
 
+import { setLocale } from '../src/i18n.mjs';
+setLocale('zh-CN');
+
 const entry = fileURLToPath(new URL('../src/index.mjs', import.meta.url));
 function fixture(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'htyf-cli-test-'));
@@ -14,7 +17,7 @@ function fixture(t) {
   return dir;
 }
 function run(args, cwd) {
-  const result = spawnSync(process.execPath, [entry, ...args], { cwd, encoding: 'utf8', timeout: 10000 });
+  const result = spawnSync(process.execPath, [entry, ...args], { cwd, env: { ...process.env, HTYF_LANG: 'zh-CN' }, encoding: 'utf8', timeout: 10000 });
   assert.ifError(result.error);
   return result;
 }
@@ -136,8 +139,8 @@ test('app and Taro templates target the RN 0.88 next host', () => {
   const packageRoot = fileURLToPath(new URL('..', import.meta.url));
   const shared = JSON.parse(fs.readFileSync(path.join(packageRoot, 'src/shared-output.json')));
   assert.equal(shared['react-native'], '0.88.1');
-  assert.equal(shared.expo, '58.0.26');
-  assert.equal(shared['react-native-worklets'], '0.13.1');
+  assert.equal(shared.expo, '58.1.2');
+  assert.equal(shared['react-native-worklets'], '0.14.1');
   for (const template of ['_apps_temp_', '_taro_temp_']) {
     const pkg = JSON.parse(fs.readFileSync(path.join(packageRoot, template, 'package.json')));
     assert.equal(pkg.dependencies.react, '19.3.1', `${template}: react`);
@@ -223,6 +226,9 @@ for (const [kind, relativePath, repository] of [
     fs.mkdirSync(template, { recursive: true });
     fs.writeFileSync(path.join(template, 'app.json'), '{"other":"preserved"}');
     fs.writeFileSync(path.join(template, 'package.json'), '{}');
+    if (kind === 'taro') fs.writeFileSync(path.join(template, 'htyf.config.json'), JSON.stringify({
+      name: 'template-demo', appid: 'template-id', assetsHost: 'https://example.com/resources', miniprogramRoot: 'dist/'
+    }));
   };
   const cwd = process.cwd();
   try {
@@ -235,6 +241,14 @@ for (const [kind, relativePath, repository] of [
     assert.match(config.htyf.appid, /^htyfapp/);
     assert.equal(config.htyf.type, ['game', 'cocos'].includes(kind) ? 'game' : 'app');
     assert.equal(config.htyf.engine, kind === 'cocos' ? 'cocos' : undefined);
+    if (kind === 'taro') {
+      const taro = JSON.parse(fs.readFileSync(path.join(dir, 'my-app/htyf.config.json')));
+      assert.equal(taro.name, config.htyf.name);
+      assert.equal(taro.appid, config.htyf.appid);
+      assert.equal(taro.assetsHost, 'https://example.com/resources');
+      assert.equal(taro.miniprogramRoot, 'dist/');
+      assert.equal(JSON.parse(fs.readFileSync(path.join(dir, 'my-app/package.json'))).version, config.htyf.version);
+    }
   } finally {
     process.chdir(cwd);
   }

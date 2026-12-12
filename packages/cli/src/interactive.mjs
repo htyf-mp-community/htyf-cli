@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { t } from './i18n.mjs';
 
 /**
  * 红糖云服应用 CLI 工具主入口
@@ -56,12 +57,12 @@ let currentProcess = null;
 function handleGracefulExit() {
   if (isExiting) {
     // 如果已经在退出中，强制退出
-    Logger.warn('强制退出...');
+    Logger.warn(t('强制退出...'));
     process.exit(1);
   }
 
   isExiting = true;
-  Logger.info('\n正在退出...');
+  Logger.info(t('\n正在退出...'));
 
   // 如果有正在运行的进程，尝试关闭
   if (currentProcess) {
@@ -72,13 +73,13 @@ function handleGracefulExit() {
         currentProcess.kill('SIGTERM');
       }
     } catch (error) {
-      Logger.debug(`关闭进程时出错: ${error.message}`);
+      Logger.debug(t`关闭进程时出错: ${error.message}`);
     }
   }
 
   // 延迟退出，给清理操作一些时间
   setTimeout(() => {
-    Logger.info('再见!');
+    Logger.info(t('再见!'));
     process.exit(0);
   }, 100);
 }
@@ -102,18 +103,25 @@ process.on('SIGTERM', handleGracefulExit);  // 终止信号
  */
 async function Start(action) {
   const actionNames = {
-    [ACTION_TYPES.MP_BUILD]: '小程序构建',
-    [ACTION_TYPES.MP_DEBUG]: '小程序调试',
-    [ACTION_TYPES.SYNC_DEPS]: '同步依赖版本',
-    [ACTION_TYPES.CLEAN]: '清理模式',
-    [ACTION_TYPES.QUIT]: '退出'
+    [ACTION_TYPES.MP_BUILD]: t('小程序构建'),
+    [ACTION_TYPES.MP_DEBUG]: t('小程序调试'),
+    [ACTION_TYPES.SYNC_DEPS]: t('同步依赖版本'),
+    [ACTION_TYPES.DOCTOR]: t('环境与项目检查'),
+    [ACTION_TYPES.CLEAN]: t('清理模式'),
+    [ACTION_TYPES.QUIT]: t('退出')
   };
 
-  Logger.info(`当前操作: ${actionNames[action] || '未知操作'}`);
+  Logger.info(t`当前操作: ${actionNames[action] || t('未知操作')}`);
 
   // ========== 退出操作 ==========
   if (action === ACTION_TYPES.QUIT) {
-    Logger.info('再见!');
+    Logger.info(t('再见!'));
+    return;
+  }
+
+  if (action === ACTION_TYPES.DOCTOR) {
+    const { doctor } = await import('./doctor.mjs');
+    doctor();
     return;
   }
 
@@ -129,43 +137,43 @@ async function Start(action) {
       {
         type: 'list',
         name: 'cleanType',
-        message: '请选择清理类型：',
+        message: t('请选择清理类型：'),
         choices: [
-          { name: '🧹 清理所有临时文件', value: 'all' },
-          { name: '📁 清理构建输出', value: 'build' },
-          { name: '🗂️  清理临时目录', value: 'temp' },
-          { name: '📝 清理日志文件', value: 'logs' },
-          { name: '💾 清理缓存文件', value: 'cache' },
-          { name: '❌ 取消', value: 'cancel' }
+          { name: t('🧹 清理所有临时文件'), value: 'all' },
+          { name: t('📁 清理构建输出'), value: 'build' },
+          { name: t('🗂️  清理临时目录'), value: 'temp' },
+          { name: t('📝 清理日志文件'), value: 'logs' },
+          { name: t('💾 清理缓存文件'), value: 'cache' },
+          { name: t('❌ 取消'), value: 'cancel' }
         ]
       }
     ]);
 
     if (cleanType === 'cancel') {
-      Logger.info('已取消清理操作');
+      Logger.info(t('已取消清理操作'));
       return;
     }
 
     const getCleanTypeName = (type) => {
       switch (type) {
-        case 'all': return '所有';
-        case 'build': return '构建输出';
-        case 'temp': return '临时';
-        case 'logs': return '日志';
-        case 'cache': return '缓存';
+        case 'all': return t('所有');
+        case 'build': return t('构建输出');
+        case 'temp': return t('临时');
+        case 'logs': return t('日志');
+        case 'cache': return t('缓存');
         default: return type;
       }
     };
 
     const confirmClean = await confirm({
-      message: `确定要清理${getCleanTypeName(cleanType)}文件吗？`,
+      message: t`确定要清理${getCleanTypeName(cleanType)}文件吗？`,
       default: false
     });
 
     if (confirmClean) {
       await cleanShell(cleanType);
     } else {
-      Logger.info('已取消清理操作');
+      Logger.info(t('已取消清理操作'));
     }
     return;
   }
@@ -178,10 +186,10 @@ async function Start(action) {
 
     // 检测是否为 Godot 项目（通过检查是否存在 project.godot 文件）
     const isGodot = fse.existsSync(path.join(projectPath, 'project.godot'));
-    Logger.info(`项目类型: ${appInfo?.engine === 'cocos' ? 'Cocos 游戏项目' : isGodot ? 'Godot 游戏项目' : '普通小程序项目'}`);
+    Logger.info(t`项目类型: ${appInfo?.engine === 'cocos' ? t('Cocos 游戏项目') : isGodot ? t('Godot 游戏项目') : t('普通小程序项目')}`);
 
     if (!appInfo) {
-      throw new Error('应用配置不存在，请先在app.json中配置htyf');
+      throw new Error(t('应用配置不存在，请先在app.json中配置htyf'));
     }
 
     // ========== 版本处理 ==========
@@ -192,17 +200,17 @@ async function Start(action) {
       {
         type: 'input',
         name: 'versionName',
-        message: '请输入应用版本名称 (格式: x.y.z):',
+        message: t('请输入应用版本名称 (格式: x.y.z):'),
         default: incrementedVersion,
         validate: (input) => {
           const _ipt = input || incrementedVersion;
-          return (!!_ipt && /^\d+(\.\d+){2}$/g.test(_ipt)) || '请输入正确的版本名称格式 (x.y.z)';
+          return (!!_ipt && /^\d+(\.\d+){2}$/g.test(_ipt)) || t('请输入正确的版本名称格式 (x.y.z)');
         }
       },
     ]);
 
-    Logger.info(`用户选择:`);
-    Logger.info(`版本名称: ${versionName}`);
+    Logger.info(t`用户选择:`);
+    Logger.info(t`版本名称: ${versionName}`);
 
     // ========== 更新应用配置 ==========
     // 合并用户输入的版本号到应用信息中
@@ -212,14 +220,14 @@ async function Start(action) {
 
     // 更新 app.json 文件
     if (!updateAppConfig(newAppInfo)) {
-      throw new Error('更新 app.json 失败');
+      throw new Error(t('更新 app.json 失败'));
     }
 
     // ========== 显示应用信息 ==========
     console.log('\n' + boxen(
-      chalk.cyan('应用信息') + '\n\n' +
-      chalk.white('名称: ') + chalk.yellow(`${newAppInfo.name}`) + '\n' +
-      chalk.white('版本: ') + chalk.yellow(`${newAppInfo.version}`),
+      chalk.cyan(t('应用信息')) + '\n\n' +
+      chalk.white(t('名称: ')) + chalk.yellow(`${newAppInfo.name}`) + '\n' +
+      chalk.white(t('版本: ')) + chalk.yellow(`${newAppInfo.version}`),
       {
         padding: 1,
         margin: 1,
@@ -228,7 +236,7 @@ async function Start(action) {
       }
     ));
 
-    Logger.info('开始执行操作...');
+    Logger.info(t('开始执行操作...'));
 
     // ========== 执行相应操作 ==========
     switch (action) {
@@ -241,12 +249,12 @@ async function Start(action) {
         await mpDebugShell(newAppInfo, isGodot);
         break;
       default:
-        Logger.error(`未知的操作类型: ${action}`);
+        Logger.error(t`未知的操作类型: ${action}`);
     }
 
   } catch (error) {
-    Logger.error(`操作失败: ${error.message}`);
-    Logger.error(`错误详情: ${error.stack}`);
+    Logger.error(t`操作失败: ${error.message}`);
+    Logger.debug(t`错误详情: ${error.stack}`);
     process.exitCode = 1;
   }
 }
@@ -254,9 +262,9 @@ async function Start(action) {
 // ========== 主程序入口 ==========
 // 显示欢迎信息
 console.log('\n' + boxen(
-  gradient.rainbow('🎯 红糖云服 应用 CLI 工具 v2.2.0') + '\n' +
-  chalk.gray('用于管理多应用项目的开发、构建和部署') + '\n' +
-  chalk.gray(`项目目录:`) + '\n\n' +
+  gradient.rainbow(t('🎯 红糖云服 CLI')) + '\n' +
+  chalk.gray(t('用于管理多应用项目的开发、构建和部署')) + '\n' +
+  chalk.gray(t`项目目录:`) + '\n\n' +
   chalk.gray(`${projectPath}`) + '\n',
   {
     padding: 1,
@@ -271,14 +279,15 @@ inquirer
     {
       type: 'rawlist',
       name: 'index',
-      message: '请选择你想要执行的操作：',
+      message: t('请选择你想要执行的操作：'),
       choices: [
-        { name: '🆕 初始化新小程序项目', value: ACTION_TYPES.INIT },
-        { name: '🔍 小程序 - 打包小程序', value: ACTION_TYPES.MP_BUILD },
-        { name: '📦 小程序 - 真机调试', value: ACTION_TYPES.MP_DEBUG },
-        { name: '🔄 同步依赖版本 - 对齐 shared-output.json', value: ACTION_TYPES.SYNC_DEPS },
-        { name: '🧹 清理模式 - 清理临时文件', value: ACTION_TYPES.CLEAN },
-        { name: '👋 退出', value: ACTION_TYPES.QUIT },
+        { name: t('🆕 初始化新小程序项目'), value: ACTION_TYPES.INIT },
+        { name: t('🔍 小程序 - 打包小程序'), value: ACTION_TYPES.MP_BUILD },
+        { name: t('📦 小程序 - 真机调试'), value: ACTION_TYPES.MP_DEBUG },
+        { name: t('🔄 同步依赖版本 - 对齐 shared-output.json'), value: ACTION_TYPES.SYNC_DEPS },
+        { name: t('🩺 检查环境与项目'), value: ACTION_TYPES.DOCTOR },
+        { name: t('🧹 清理模式 - 清理临时文件'), value: ACTION_TYPES.CLEAN },
+        { name: t('👋 退出'), value: ACTION_TYPES.QUIT },
       ],
     },
   ])
@@ -292,11 +301,11 @@ inquirer
   })
   .catch((error) => {
     // 如果是用户取消（Ctrl+C），不显示错误
-    if (error.isTtyError || error.name === 'AbortError') {
+    if (error.isTtyError || ['AbortError', 'ExitPromptError'].includes(error.name)) {
       handleGracefulExit();
       return;
     }
-    Logger.error(`程序启动失败: ${error.message}`);
+    Logger.error(t`程序启动失败: ${error.message}`);
     if (!isExiting) {
       process.exit(1);
     }

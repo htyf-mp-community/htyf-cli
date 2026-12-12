@@ -1,3 +1,6 @@
+import { setLocale } from '../src/i18n.mjs';
+setLocale('zh-CN');
+process.env.HTYF_LANG = 'zh-CN';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
@@ -17,6 +20,12 @@ function fixture(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'htyf-cocos-test-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   return dir;
+}
+function copyTemplate(destination) {
+  fs.cpSync(template, destination, { recursive: true, filter: source => {
+    const first = path.relative(template, source).split(path.sep)[0];
+    return !['dist', '.htyf', 'node_modules', 'library', 'temp', 'local', 'profiles', 'build', 'native'].includes(first);
+  } });
 }
 function run(args, cwd, env = {}) {
   const result = spawnSync(process.execPath, [entry, ...args], {
@@ -115,7 +124,7 @@ test('native data validation rejects missing files, engine mismatch, and platfor
 
 test('build packages both native platforms with metadata, platform URLs, and no RN manifest', t => {
   const dir = fixture(t);
-  fs.cpSync(template, dir, { recursive: true });
+  copyTemplate(dir);
   const data = path.join(dir, 'exported data');
   for (const platform of ['ios', 'android']) {
     nativeData(data, platform);
@@ -138,7 +147,7 @@ test('build packages both native platforms with metadata, platform URLs, and no 
 
 test('build invokes Creator with platform config and accepts its success exit code 36', t => {
   const dir = fixture(t);
-  fs.cpSync(template, dir, { recursive: true });
+  copyTemplate(dir);
   const creator = path.join(dir, 'fake Creator');
   fs.writeFileSync(creator, `#!${process.execPath}
 const fs = require('fs'), path = require('path');
@@ -179,7 +188,7 @@ process.exit(36);
 
 test('build fails without prompts for unavailable Creator or incompatible native exports', t => {
   const dir = fixture(t);
-  fs.cpSync(template, dir, { recursive: true });
+  copyTemplate(dir);
   const missing = run(['build'], dir, { COCOS_CREATOR: path.join(dir, 'missing Creator') });
   assert.equal(missing.status, 1);
   assert.match(missing.stderr, /Cocos Creator 不可执行:.*missing Creator/);
@@ -199,7 +208,7 @@ test('build fails without prompts for unavailable Creator or incompatible native
 
 test('debug serves the generated platform package without an RN entry', async t => {
   const dir = fixture(t);
-  fs.cpSync(template, dir, { recursive: true });
+  copyTemplate(dir);
   nativeData(path.join(dir, 'export'));
   const debugUrl = new URL('../src/debug.mjs', import.meta.url).href;
   const validatorsUrl = new URL('../src/validators.mjs', import.meta.url).href;

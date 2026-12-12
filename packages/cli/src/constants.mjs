@@ -41,6 +41,7 @@ export const ACTION_TYPES = {
   MP_BUILD: 'mp-build',
   MP_DEBUG: 'mp-debug',
   SYNC_DEPS: 'sync-deps',
+  DOCTOR: 'doctor',
   CLEAN: 'clean',
   QUIT: 'quit'
 };

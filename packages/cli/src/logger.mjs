@@ -1,3 +1,4 @@
+import { t } from './i18n.mjs';
 import chalk from 'chalk';
 import path from 'path';
 import fs from 'fs';
@@ -67,7 +68,7 @@ export class Logger {
       const logEntry = `[${timestamp}] [${level}] ${message}\n`;
       fs.appendFileSync(logFile, logEntry);
     } catch (error) {
-      console.error('写入日志文件失败:', error.message);
+      console.error(t('写入日志文件失败:'), error.message);
     }
   }
 }
