@@ -138,12 +138,16 @@ test('game template includes pinned Godot AI editor tooling and excludes it from
 test('app and Taro templates target the RN 0.88 next host', () => {
   const packageRoot = fileURLToPath(new URL('..', import.meta.url));
   const shared = JSON.parse(fs.readFileSync(path.join(packageRoot, 'src/shared-output.json')));
-  assert.equal(shared['react-native'], '0.88.1');
+  assert.equal(shared['react-native'], '0.88.2');
+  assert.equal(shared['@callstack/repack'], '5.5.0');
   assert.equal(shared.expo, '58.1.2');
   assert.equal(shared['react-native-worklets'], '0.14.1');
   for (const template of ['_apps_temp_', '_taro_temp_']) {
     const pkg = JSON.parse(fs.readFileSync(path.join(packageRoot, template, 'package.json')));
     assert.equal(pkg.dependencies.react, '19.3.1', `${template}: react`);
+    for (const plugin of ['@callstack/repack-plugin-expo-modules', '@callstack/repack-plugin-reanimated']) {
+      assert.equal(pkg.devDependencies[plugin], shared['@callstack/repack'], `${template}: ${plugin}`);
+    }
     for (const [name, version] of Object.entries(pkg.dependencies)) {
       if (shared[name]) assert.equal(version, shared[name], `${template}: ${name}`);
     }
