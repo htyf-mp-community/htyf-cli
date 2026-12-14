@@ -1,9 +1,9 @@
 # 红糖云服小程序 Taro 模板
 
-基于 [Taro 4](https://docs.taro.zone/) 的多端项目模板。一套 React + TypeScript 代码可编译到红糖云服（HTYF）、微信等小程序及 H5。
+基于 [Taro 4.3.3](https://docs.taro.zone/) 的多端项目模板。一套 React + TypeScript 代码可编译到红糖云服（HTYF）、微信等小程序及 H5。
 
 - 红糖云服官网：[https://mp.dagouzhi.com/](https://mp.dagouzhi.com/)
-- 红糖云服端使用 React Native、Metro 和 `@htyf-mp/*` 工具链
+- 红糖云服端使用 React Native、Re.Pack 和 `@htyf-mp/*` 工具链
 - 其他小程序及 H5 使用 Taro 和 Webpack
 
 ## 分享二维码 · 使用红糖云服体验
@@ -40,38 +40,23 @@ pnpm run dev:htyf
 - `红糖小程序 - 打包小程序`：生成用于发布的资源包
 - `同步依赖版本`：同步 `@htyf-mp/*` 等依赖版本
 
-首次构建时，平台插件会在项目根目录生成 `htyf.config.json`。
+模板已提供 `htyf.config.json`，打包前请核对应用名称、标识和资源地址。
 
 ## 红糖云服应用配置
 
-项目根目录的 `htyf.config.json`文件
+在项目根目录编辑 `htyf.config.json`。
 
 ```json
 {
   "miniprogramRoot": "dist/",
-  // 应用名
   "name": "_taro_temp_",
-  // 简介
   "description": "htyf",
-  // appid
   "appid": "wx565635841f9879d3",
-  // 资源域名 打包后资源可访问的域名
   "assetsHost": "https://assets.htyf.com"
 }
 ```
 
-字段说明：
-
-- `type`：应用类型，Taro 模板使用 `app`
-- `name`：项目名称
-- `projectname`：在红糖云服 App 中展示的名称
-- `appid`：应用唯一标识，创建后不应随意修改
-- `rotate`：屏幕方向，默认为 `portrait`
-- `appUrlConfig`：线上 `app.json` 地址
-- `zipUrl`：线上资源包地址，`[PLATFORM]` 会按目标平台替换
-- `version`：发布版本号，首次打包或后续升级时由 CLI 写入
-
-发布前请将示例域名替换为实际可访问的 HTTPS 地址。
+`name` 为应用名称，`appid` 仅支持字母、数字、下划线和短横线。发布前将 `assetsHost` 换成对应平台实际可访问的 HTTPS 资源目录。插件读取 `package.json` 的版本，生成 `app.json` 中的 `appUrlConfig` 和 `zipUrl`。
 
 ## Taro 平台配置
 
@@ -151,7 +136,7 @@ import { Button2 } from '@/components/Button'
 npm run dev:htyf
 ```
 
-选择“本地开发”后会启动 Metro 监听构建。业务代码可通过环境变量进行平台判断：
+选择“本地开发”后会启动 Re.Pack 开发服务。业务代码可通过环境变量进行平台判断：
 
 ```ts
 if (process.env.TARO_ENV === 'htyf') {
@@ -169,34 +154,25 @@ if (process.env.TARO_ENV === 'htyf') {
 npm run build:htyf
 ```
 
-选择“打包小程序”后，CLI 会：
+选择“打包小程序”后，插件会提示确认版本号并写回 `package.json`。CI 可使用配套的 Taro 4.3.3 红糖工具链，按现有版本直接打包。
 
-1. 读取 `htyf.config.json` 中的应用信息和 `assetsHost`，以及 `package.json` 中的版本号。
-2. 执行生产构建，将应用资源写入 `dist`。
-3. 在 `dist_htyf` 中生成 `app.json`、`dist.dgz` 和分享二维码 `qrcode.png`。
-
-发布前请更新 `package.json` 中的版本号。构建完成后，按上方“分享二维码 · 使用红糖云服体验”生成分享码，将配置及资源上传到 `appUrlConfig`、`zipUrl` 对应的位置，再通过红糖云服 App 扫码验证发布结果。
-
-## 红糖云服专用 API
-
-跨端 API 继续从 `@tarojs/taro` 引入。红糖云服扩展 API 位于 `Taro.htyf`：
-
-```ts
-import Taro from '@tarojs/taro'
-
-Taro.htyf.test({})
-  .then((result) => {
-    console.log(result)
-  })
+```sh
+pnpm build:htyf:mp --platform ios
+# 先保存 iOS 产物，再打 Android 包
+pnpm build:htyf:mp --platform android
 ```
 
-调用扩展 API 前建议先做平台判断，并以红糖云服客户端实际提供的 API 为准。
+插件校验联邦入口和原生依赖清单后，替换 `dist_htyf/` 下的 `app.json`、`manifest.json`、`dist.dgz` 和 `qrcode.png`。构建不会自动上传。请分平台保存并部署产物，避免同名文件覆盖。
+
+此模板使用 `@htyf-mp/cli@0.7.19` 和红糖 Taro 工具链 `0.7.12`。若命令提示版本不匹配，请核对 `@htyf-mp/taro-plugin-platform` 和 `@htyf-mp/taro-rn-runner` 依赖的 Taro 版本是否均为 `4.3.3`。仅升级 Taro CLI 可能导致非交互命令仍出现旧菜单。
+
+跨端 API 从 `@tarojs/taro` 引入。调用红糖扩展前请检查实际客户端支持情况。
 
 ## React 版本兼容
 
 红糖云服端和其他 Taro 端使用不同的 React 版本：
 
-- 红糖云服端：顶层 `react`，当前为 React 19，由 Metro 构建
+- 红糖云服端：顶层 `react`，当前为 React 19，由 Re.Pack 构建
 - 微信等小程序及 H5：`react-18` npm alias，当前为 React 18，由 Webpack 构建
 
 `config/index.ts` 会在非 RN/HTYF 构建中把 `react` 映射到 `node_modules/react-18`；`babel.config.js` 则在 RN/HTYF 构建中使用 React Native 官方 preset。

@@ -11,13 +11,14 @@ export default defineConfig<'webpack5'>(async (merge, { command, mode }) => {
      * 小程序 / H5 等 Webpack 构建固定使用 React 18
      * RN 和 HTFY 构建使用 React 19
      */
-    'react': path.resolve(__dirname, '../node_modules/react-18'),
+    'react': path.dirname(require.resolve('react-18/package.json')),
     '@/*': path.join(__dirname, '../src/*'),
   }
   // @ts-ignore
   if (process.env.TARO_ENV === 'rn' || process.env.TARO_ENV === 'htyf') {
     // RN 和 HTFY 构建使用 React 19
-    delete alias['react']
+    alias.react = path.dirname(require.resolve('react/package.json'))
+    alias['@tarojs/react'] = alias.react
   }
   const baseConfig: UserConfigExport<'webpack5'> = {
     projectName: '_taro_temp_',

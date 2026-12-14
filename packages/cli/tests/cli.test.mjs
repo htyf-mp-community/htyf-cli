@@ -154,12 +154,21 @@ test('app and Taro templates target the RN 0.88 next host', () => {
   }
 });
 
-test('Taro template pins the platform release matching the 2.3.0 host', () => {
+test('all project templates pin the released CLI version', () => {
+  const root = new URL('../', import.meta.url);
+  const { version } = JSON.parse(fs.readFileSync(new URL('package.json', root)));
+  for (const template of ['_apps_temp_', '_cocos_temp_', '_godot_temp_', '_taro_temp_']) {
+    const pkg = JSON.parse(fs.readFileSync(new URL(template + '/package.json', root)));
+    assert.equal(pkg.devDependencies?.['@htyf-mp/cli'] ?? pkg.dependencies?.['@htyf-mp/cli'], version, template);
+  }
+});
+
+test('Taro template pins the platform release matching Taro 4.3.3', () => {
   const packageRoot = fileURLToPath(new URL('..', import.meta.url));
   const pkg = JSON.parse(fs.readFileSync(path.join(packageRoot, '_taro_temp_/package.json')));
   for (const [name, version] of Object.entries({ ...pkg.dependencies, ...pkg.devDependencies })) {
     if (name.startsWith('@htyf-mp/taro-') || name.startsWith('@htyf-mp/stylelint-')) {
-      assert.equal(version, '0.7.11', name);
+      assert.equal(version, '0.7.12', name);
     }
   }
 });
@@ -168,12 +177,32 @@ test('Taro template keeps official Taro packages on the same release', () => {
   const packageRoot = fileURLToPath(new URL('..', import.meta.url));
   const pkg = JSON.parse(fs.readFileSync(path.join(packageRoot, '_taro_temp_/package.json')));
   const dependencies = { ...pkg.dependencies, ...pkg.devDependencies };
-  assert.equal(dependencies['@tarojs/cli'], '4.3.2');
+  assert.equal(dependencies['@tarojs/cli'], '4.3.3');
   for (const [name, version] of Object.entries(dependencies)) {
     if (name.startsWith('@tarojs/') || name === 'babel-preset-taro' || name === 'eslint-config-taro') {
       assert.equal(version, dependencies['@tarojs/cli'], name);
     }
   }
+});
+
+test('non-interactive Taro packaging rejects an older platform before opening its menu', t => {
+  const dir = fixture(t);
+  const guard = 'check-htyf-toolchain.cjs';
+  fs.copyFileSync(new URL('../_taro_temp_/scripts/' + guard, import.meta.url), path.join(dir, guard));
+  const install = (name, dependencies = {}) => {
+    const target = path.join(dir, 'node_modules', name);
+    fs.mkdirSync(target, { recursive: true });
+    fs.writeFileSync(path.join(target, 'package.json'), JSON.stringify({ name, version: '4.3.3', dependencies }));
+  };
+  const check = () => spawnSync(process.execPath, [guard], { cwd: dir, encoding: 'utf8' });
+  install('@tarojs/cli');
+  install('@htyf-mp/taro-rn-runner', { '@tarojs/helper': '4.3.3' });
+  install('@htyf-mp/taro-plugin-platform', { '@tarojs/service': '4.2.0' });
+  const old = check();
+  assert.equal(old.status, 1);
+  assert.match(old.stderr, /@tarojs\/service@4.2.0/);
+  install('@htyf-mp/taro-plugin-platform', { '@tarojs/service': '4.3.3' });
+  assert.equal(check().status, 0);
 });
 
 test('RN template uses a renderer matching its React version', () => {

@@ -1,6 +1,6 @@
 {
   "name": "@htyf-mp/cli",
-  "version": "0.7.18",
+  "version": "0.7.19",
   "description": "Create, build and debug HTYF mini-apps and games — English, 简体中文, 繁體中文",
   "type": "module",
   "bin": {
@@ -38,8 +38,8 @@
     "pnpm": ">=9.0.0"
   },
   "peerDependencies": {
-    "react-native-reanimated": "4.7.2",
-    "react-native-worklets": "0.13.1"
+    "react-native-reanimated": "4.8.1",
+    "react-native-worklets": "0.14.1"
   },
   "dependencies": {
     "@babel/core": "7.29.0",
@@ -67,8 +67,8 @@
     "ora": "10.0.0",
     "portfinder": "1.0.38",
     "qrcode": "1.5.4",
-    "react-native-reanimated": "4.7.2",
-    "react-native-worklets": "0.13.1",
+    "react-native-reanimated": "4.8.1",
+    "react-native-worklets": "0.14.1",
     "shelljs": "0.10.0",
     "superstatic": "10.0.0",
     "systeminformation": "5.33.19",
