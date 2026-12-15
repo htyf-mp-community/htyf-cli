@@ -9,3 +9,16 @@ for (const [pkg, dependency] of [[plugin, '@tarojs/service'], [runner, '@tarojs/
     process.exit(1)
   }
 }
+
+// 相邻版本可能依赖相同的 Taro CLI。逐一核对项目显式锁定的红糖包。
+const project = require(require('node:path').resolve('package.json'))
+const dependencies = { ...project.devDependencies, ...project.dependencies }
+for (const [name, expected] of Object.entries(dependencies)) {
+  if (!/^@htyf-mp\/taro-(?:plugin-platform|(?:components|router|runtime)-rn|rn(?:-.*)?)$/.test(name)) continue
+  if (!/^\d+\.\d+\.\d+$/.test(expected)) continue
+  const actual = require(`${name}/package.json`).version
+  if (actual !== expected) {
+    console.error(`${name} 已安装 ${actual}，项目声明 ${expected}。请按锁文件重新安装依赖后打包。`)
+    process.exit(1)
+  }
+}

@@ -188,6 +188,8 @@ test('Taro template keeps official Taro packages on the same release', () => {
 test('non-interactive Taro packaging rejects an older platform before opening its menu', t => {
   const dir = fixture(t);
   const guard = 'check-htyf-toolchain.cjs';
+  const manifest = path.join(dir, 'package.json');
+  fs.writeFileSync(manifest, '{}');
   fs.copyFileSync(new URL('../_taro_temp_/scripts/' + guard, import.meta.url), path.join(dir, guard));
   const install = (name, dependencies = {}) => {
     const target = path.join(dir, 'node_modules', name);
@@ -203,6 +205,11 @@ test('non-interactive Taro packaging rejects an older platform before opening it
   assert.match(old.stderr, /@tarojs\/service@4.2.0/);
   install('@htyf-mp/taro-plugin-platform', { '@tarojs/service': '4.3.3' });
   assert.equal(check().status, 0);
+  install('@htyf-mp/taro-rn');
+  fs.writeFileSync(manifest, JSON.stringify({ dependencies: { '@htyf-mp/taro-rn': '4.3.4' } }));
+  const stale = check();
+  assert.equal(stale.status, 1);
+  assert.match(stale.stderr, /@htyf-mp\/taro-rn.*4\.3\.3.*4\.3\.4/);
 });
 
 test('RN template uses a renderer matching its React version', () => {
