@@ -164,7 +164,7 @@ pnpm build:htyf:mp --platform android
 
 插件校验联邦入口和原生依赖清单后，替换 `dist_htyf/` 下的 `app.json`、`manifest.json`、`dist.dgz` 和 `qrcode.png`。构建不会自动上传。请分平台保存并部署产物，避免同名文件覆盖。
 
-此模板使用 `@htyf-mp/cli@0.7.19` 和红糖 Taro 工具链 `0.7.12`。若命令提示版本不匹配，请核对 `@htyf-mp/taro-plugin-platform` 和 `@htyf-mp/taro-rn-runner` 依赖的 Taro 版本是否均为 `4.3.3`。仅升级 Taro CLI 可能导致非交互命令仍出现旧菜单。
+此模板使用 `@htyf-mp/cli@0.7.19` 和红糖 Taro 工具链 `0.7.13`。若命令提示版本不匹配，请核对 `@htyf-mp/taro-plugin-platform` 和 `@htyf-mp/taro-rn-runner` 依赖的 Taro 版本是否均为 `4.3.3`。仅升级 Taro CLI 可能导致非交互命令仍出现旧菜单。
 
 跨端 API 从 `@tarojs/taro` 引入。调用红糖扩展前请检查实际客户端支持情况。
 

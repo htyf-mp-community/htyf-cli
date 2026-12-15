@@ -168,7 +168,7 @@ test('Taro template pins the platform release matching Taro 4.3.3', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(packageRoot, '_taro_temp_/package.json')));
   for (const [name, version] of Object.entries({ ...pkg.dependencies, ...pkg.devDependencies })) {
     if (name.startsWith('@htyf-mp/taro-') || name.startsWith('@htyf-mp/stylelint-')) {
-      assert.equal(version, '0.7.12', name);
+      assert.equal(version, '0.7.13', name);
     }
   }
 });
