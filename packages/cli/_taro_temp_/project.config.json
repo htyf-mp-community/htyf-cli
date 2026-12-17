@@ -1,6 +1,6 @@
 {
-  "miniprogramRoot": "dist/",
-  "projectname": "_taro_temp2_",
+  "miniprogramRoot": "dist/weapp/",
+  "projectname": "_taro_temp_",
   "description": "htyf",
   "appid": "wx565635841f9879d3",
   "setting": {
