@@ -1,3 +1,4 @@
+import { createRequire } from 'node:module'
 import path from 'path'
 import { defineConfig, type UserConfigExport } from '@tarojs/cli'
 import TsconfigPathsPlugin from 'tsconfig-paths-webpack-plugin'
@@ -5,19 +6,21 @@ import devConfig from './dev'
 import prodConfig from './prod'
 
 // https://taro-docs.jd.com/docs/next/config#defineconfig-辅助函数
-export default defineConfig<'webpack5'>(async (merge, { command, mode }) => {
-  let alias: any = {
+export default defineConfig<'webpack5'>(async (merge) => {
+  const target = process.env.TARO_ENV
+  const resolvePackage = createRequire(__filename).resolve
+  const packageDir = (name: string) => path.dirname(resolvePackage(name + '/package.json'))
+  const alias: Record<string, string> = {
     /**
      * 小程序 / H5 等 Webpack 构建固定使用 React 18
-     * RN 和 HTFY 构建使用 React 19
+     * RN 和 HTYF 构建使用 React 19
      */
-    'react': path.dirname(require.resolve('react-18/package.json')),
+    'react': packageDir('react-18'),
     '@/*': path.join(__dirname, '../src/*'),
   }
-  // @ts-ignore
-  if (process.env.TARO_ENV === 'rn' || process.env.TARO_ENV === 'htyf') {
-    // RN 和 HTFY 构建使用 React 19
-    alias.react = path.dirname(require.resolve('react/package.json'))
+  if (target === 'rn' || target === 'htyf') {
+    // RN 和 HTYF 构建使用 React 19
+    alias.react = packageDir('react')
     alias['@tarojs/react'] = alias.react
   }
   const baseConfig: UserConfigExport<'webpack5'> = {
@@ -31,7 +34,7 @@ export default defineConfig<'webpack5'>(async (merge, { command, mode }) => {
       828: 1.81 / 2
     },
     sourceRoot: 'src',
-    outputRoot: 'dist',
+    outputRoot: target === 'h5' || target === 'weapp' ? 'dist/' + target : 'dist',
     plugins: [
       "@tarojs/plugin-generator",
       '@htyf-mp/taro-plugin-platform'
@@ -70,19 +73,32 @@ export default defineConfig<'webpack5'>(async (merge, { command, mode }) => {
         }
       },
       webpackChain(chain) {
+        if (target === 'weapp') {
+          // 避免 Taro 在初始化动画帧 API 时再次引用自身。
+          chain.plugin('providerPlugin').tap(([globals]) => {
+            delete globals.requestAnimationFrame
+            delete globals.cancelAnimationFrame
+            return [globals]
+          })
+        }
         chain.resolve.plugin('tsconfig-paths').use(TsconfigPathsPlugin)
       }
     },
     h5: {
+      devServer: {
+        host: '127.0.0.1',
+        open: false,
+        client: { overlay: { errors: true, warnings: false } }
+      },
       publicPath: '/',
       staticDirectory: 'static',
       output: {
-        filename: 'js/[name].[hash:8].js',
+        filename: 'js/[name].[fullhash:8].js',
         chunkFilename: 'js/[name].[chunkhash:8].js'
       },
       miniCssExtractPluginOption: {
         ignoreOrder: true,
-        filename: 'css/[name].[hash].css',
+        filename: 'css/[name].[fullhash].css',
         chunkFilename: 'css/[name].[chunkhash].css'
       },
       postcss: {

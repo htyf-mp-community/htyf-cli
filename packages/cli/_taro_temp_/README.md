@@ -33,7 +33,30 @@ pnpm install
 pnpm run dev:htyf
 ```
 
-执行红糖云服端命令后，根据菜单选择：
+如果在 htyf-cli 仓库内直接使用模板源码，请在模板目录执行 `pnpm install --ignore-workspace`，避免把依赖装到外层 CLI 工作区。
+
+### 验证三端
+
+| 平台 | 开发 | 生产构建 | 查看方式 |
+| --- | --- | --- | --- |
+| Web | `pnpm dev:h5` | `pnpm build:h5` | 按终端输出访问本机地址，生产文件位于 `dist/h5` |
+| 微信小程序 | `pnpm dev:weapp` | `pnpm build:weapp` | 用微信开发者工具导入项目根目录，配置指向 `dist/weapp` |
+| RN / 红糖云服 | `pnpm dev:htyf` | `pnpm bundle:ios`、`pnpm bundle:android` | 两份独立 JS 包分别位于 `dist/ios`、`dist/android`，需要原生宿主加载 |
+
+进入首页，点击“打开提示”。Web、微信和 RN 应分别显示 Taro H5、Taro WeApp 和 Taro HTYF。微信使用项目自己的 AppID，导入前请检查 `project.config.json`。
+
+```sh
+pnpm typecheck
+pnpm build:h5
+pnpm build:weapp
+pnpm bundle:ios
+pnpm bundle:android
+pnpm check:platforms
+```
+
+也可执行 `pnpm check:platforms h5 weapp` 只检查这两份生产产物。脚本检查模板的按钮标识、Web 热更新代码和微信入口注册，未执行原生 UI。替换示例按钮时请一起更新检查。微应用发布包另用 `build:htyf:mp` 生成。
+
+执行红糖云服端命令后，可以在菜单中选择以下操作。
 
 - `红糖小程序 - 本地开发`：启动监听构建，代码变更后自动更新
 - `红糖小程序 - 真机调试`：生成调试资源并启动调试服务
@@ -97,11 +120,13 @@ export default defineConfig({
 | `index.ios.ts` / `index.android.ts` | 仅对应原生平台 |
 | `index.htyf.ts` / `index.htyf.tsx` | 红糖云服端专用 |
 | `index.rn.ts` / `index.rn.tsx` | React Native 通用实现 |
-| `index.ts` / `index.tsx` | 默认实现（小程序、H5 等） |
+| `index.h5.tsx` | Web 专用 |
+| `index.weapp.tsx` | 微信小程序专用 |
+| `index.ts` / `index.tsx` | 缺少对应平台文件时使用的默认实现 |
 
 样式文件同样支持，例如 `index.htyf.less`、`index.rn.scss`。
 
-解析优先级（同时存在多个候选时，取更高优先级）：
+红糖云服端按下列顺序选择文件，Web 和微信分别优先使用 .h5 和 .weapp 文件。
 
 1. 平台专属：`.ios` / `.android`（以及当前构建目标平台）
 2. `.htyf`
@@ -114,7 +139,10 @@ export default defineConfig({
 
 ```text
 src/components/Button/
-  index.tsx          # 默认（小程序 / H5）
+  PromptButton.tsx   # 共用弹窗交互
+  index.tsx          # 默认实现
+  index.h5.tsx       # Web
+  index.weapp.tsx    # 微信小程序
   index.less
   index.htyf.tsx     # 红糖云服端优先使用
   index.htyf.less
