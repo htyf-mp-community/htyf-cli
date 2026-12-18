@@ -55,7 +55,18 @@ Cocos 模板包含点击计数示例、存档和宿主消息桥，配置为 `typ
 | `sync-deps` | 将项目已有依赖同步到 CLI 配套版本；之后重新安装 |
 | `clean build` | 删除当前目标的构建产物 |
 
-自动化附加 `--non-interactive`；使用 `--project /absolute/project` 指定目标。构建首次需提供版本，已有有效版本时可省略 `--version`。Godot 支持 `--godot-bin`、`--godot-project` 和 `--godot-preset`，具体以 `--help` 为准。Taro 先使用模板内的 `build:htyf` 构建命令。
+自动化附加 `--non-interactive`；使用 `--project /absolute/project` 指定目标。构建首次需提供版本，已有有效版本时可省略 `--version`。Godot 支持 `--godot-bin`、`--godot-project` 和 `--godot-preset`，具体以 `--help` 为准。
+
+### Taro 项目
+
+在项目目录运行 `htyf`，菜单会根据已有脚本列出红糖发布包、Web、微信小程序和 RN 原生 bundle。开发、真机调试或同步依赖可进入 Taro 菜单（`npm run build:htyf`）。
+
+```sh
+htyf doctor --project ./my-taro --json
+htyf build --project ./my-taro --platform both
+```
+
+CLI 通过 npm 执行项目的 `build:htyf:mp`，默认平台为 iOS。打包读取 `htyf.config.json` 和 `package.json` 版本，不接受 `--version`。指定 `--platform both` 时依次打包 iOS、Android。单端和双端构建都会自动把 `app.json`、`manifest.json`、`dist.dgz`、`qrcode.png` 保存至 `dist_htyf_releases/ios/` 或 `dist_htyf_releases/android/`。同平台重新构建会更新对应文件。配套新版 Taro 插件直接打包也按此规则保存，`dist_htyf/` 保留最近一次结果。旧模板缺少该脚本时，先核对平台插件、runner 和 Taro CLI 的配套版本。
 
 ## AI 迁移
 

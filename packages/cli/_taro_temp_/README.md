@@ -186,13 +186,15 @@ npm run build:htyf
 
 ```sh
 pnpm build:htyf:mp --platform ios
-# 先保存 iOS 产物，再打 Android 包
+# 旧插件仅输出 dist_htyf/，切换平台前先保存 iOS 产物
 pnpm build:htyf:mp --platform android
 ```
 
-插件校验联邦入口和原生依赖清单后，替换 `dist_htyf/` 下的 `app.json`、`manifest.json`、`dist.dgz` 和 `qrcode.png`。构建不会自动上传。请分平台保存并部署产物，避免同名文件覆盖。
+如果 `htyf --help` 已列出 `--platform both`，推荐使用 `htyf build --platform both`。CLI 会将完整产物分别保存至 `dist_htyf_releases/ios/`、`dist_htyf_releases/android/`。单端命令也会更新对应目录。
 
-此模板使用 `@htyf-mp/cli@0.7.19` 和红糖 Taro 工具链 `0.7.13`。若命令提示版本不匹配，请核对 `@htyf-mp/taro-plugin-platform` 和 `@htyf-mp/taro-rn-runner` 依赖的 Taro 版本是否均为 `4.3.3`。仅升级 Taro CLI 可能导致非交互命令仍出现旧菜单。
+插件校验联邦入口和原生依赖清单后，替换 `dist_htyf/` 下的 `app.json`、`manifest.json`、`dist.dgz` 和 `qrcode.png`。构建不会自动上传。支持分平台归档的新版插件也可直接运行 `pnpm build:htyf:mp --platform both`，输出目录与 CLI 一致。请分平台部署，避免同名文件覆盖。
+
+此模板使用 `@htyf-mp/cli@0.7.20`、`@htyf-mp/taro-plugin-platform@0.7.14` 和红糖 Taro 工具链 `0.7.13`。若命令提示版本不匹配，请核对 `@htyf-mp/taro-plugin-platform` 和 `@htyf-mp/taro-rn-runner` 依赖的 Taro 版本是否均为 `4.3.3`。仅升级 Taro CLI 可能导致非交互命令仍出现旧菜单。
 
 跨端 API 从 `@tarojs/taro` 引入。调用红糖扩展前请检查实际客户端支持情况。
 

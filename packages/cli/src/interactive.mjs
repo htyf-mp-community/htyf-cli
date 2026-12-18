@@ -19,6 +19,7 @@ import { t } from './i18n.mjs';
  * @module index
  */
 
+import { getTaroScripts, runTaroScript, taroChoices } from './taro.mjs';
 import inquirer from 'inquirer';
 import path from 'path';
 import chalk from 'chalk';
@@ -274,6 +275,20 @@ console.log('\n' + boxen(
   }
 ));
 
+let scripts;
+try {
+  scripts = getTaroScripts();
+} catch (error) {
+  Logger.warn(error.message);
+  // Keep diagnostics and initialization available when package.json is broken.
+  scripts = {};
+}
+const projectChoices = scripts ? taroChoices(scripts) : [
+  { name: t('🔍 小程序 - 打包小程序'), value: ACTION_TYPES.MP_BUILD },
+  { name: t('📦 小程序 - 真机调试'), value: ACTION_TYPES.MP_DEBUG },
+  { name: t('🔄 同步依赖版本 - 对齐 shared-output.json'), value: ACTION_TYPES.SYNC_DEPS },
+];
+
 inquirer
   .prompt([
     {
@@ -282,9 +297,7 @@ inquirer
       message: t('请选择你想要执行的操作：'),
       choices: [
         { name: t('🆕 初始化新小程序项目'), value: ACTION_TYPES.INIT },
-        { name: t('🔍 小程序 - 打包小程序'), value: ACTION_TYPES.MP_BUILD },
-        { name: t('📦 小程序 - 真机调试'), value: ACTION_TYPES.MP_DEBUG },
-        { name: t('🔄 同步依赖版本 - 对齐 shared-output.json'), value: ACTION_TYPES.SYNC_DEPS },
+        ...projectChoices,
         { name: t('🩺 检查环境与项目'), value: ACTION_TYPES.DOCTOR },
         { name: t('🧹 清理模式 - 清理临时文件'), value: ACTION_TYPES.CLEAN },
         { name: t('👋 退出'), value: ACTION_TYPES.QUIT },
@@ -292,6 +305,16 @@ inquirer
     },
   ])
   .then(async ({ index }) => {
+    if (scripts && projectChoices.some(choice => choice.value === index)) {
+      if (index !== 'build:htyf:mp') return runTaroScript(index);
+      const { platform } = await inquirer.prompt([{
+        type: 'rawlist', name: 'platform',
+        message: t('选择发布平台（按平台保存到 dist_htyf_releases）'),
+        choices: ['ios', 'android', { name: 'iOS + Android', value: 'both' }, { name: t('❌ 取消'), value: 'cancel' }]
+      }]);
+      if (platform !== 'cancel') await runTaroScript(index, platform);
+      return;
+    }
     if (index === ACTION_TYPES.INIT) {
       const initializer = new ProjectInitializer();
       await initializer.initialize();

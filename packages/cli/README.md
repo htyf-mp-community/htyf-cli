@@ -54,6 +54,8 @@ htyf build --project "/path/to/My Project" --lang zh-TW
 | `game` | Godot game | `htyf build --godot-bin /path/to/godot` |
 | `cocos` | Cocos Creator 3.8.8 game | `htyf build --cocos-bin /path/to/CocosCreator` |
 
+For Taro projects with `build:htyf:mp`, run `htyf build --platform both` to build iOS then Android using the package.json version. CLI builds save all four release files in `dist_htyf_releases/ios/` and `dist_htyf_releases/android/`. A single-platform build updates only its own directory. The updated Taro plugin also supports `--platform both` and keeps the latest output in `dist_htyf/`.
+
 Full `*-template` names are accepted. There is no Web initialization template. Existing Web projects can use their configured H5 build script. RN/Godot/Cocos templates are maintained in htyf-cli; the Taro toolchain and authoritative template live in [htyf-taro](https://github.com/htyf-mp-community/htyf-taro).
 
 ## Commands

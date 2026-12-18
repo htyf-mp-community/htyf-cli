@@ -1,3 +1,4 @@
+import { getTaroScripts, runTaroScript } from './taro.mjs';
 import { t } from './i18n.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,10 +19,20 @@ export async function runCommand({ command, values, cleanType }) {
     const { cleanShell } = await import('./clean.mjs');
     return cleanShell(cleanType);
   }
+  const scripts = getTaroScripts();
+  if (scripts) {
+    if (command !== 'build') throw new Error(t('请在项目目录运行 npm run build:htyf，选择真机调试或同步依赖'));
+    if (Object.keys(values).some(key => !['project', 'lang', 'debug', 'non-interactive', 'platform'].includes(key))) {
+      throw new Error(t('Taro 打包使用 package.json 版本，仅支持 --platform 构建参数'));
+    }
+    if (!scripts['build:htyf:mp']) throw new Error(t('缺少 build:htyf:mp，请更新 Taro 模板和工具链'));
+    return runTaroScript('build:htyf:mp', values.platform || 'ios');
+  }
   if (command === 'sync-deps') {
     const { syncDepsShell } = await import('./sync-deps.mjs');
     return syncDepsShell({ skipConfirm: true });
   }
+  if (values.platform === 'both') throw new Error(t('--platform 必须为 ios 或 android'));
   const config = JSON.parse(fs.readFileSync('app.json', 'utf8'));
   if (!config.htyf || typeof config.htyf !== 'object' || Array.isArray(config.htyf)) {
     throw new Error(t('请先在 app.json 中配置 htyf'));

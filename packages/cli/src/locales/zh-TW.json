@@ -1,4 +1,5 @@
 {
+  "打包未生成新文件: {0}": "打包未產生新檔案: {0}",
   "[HtyfModulesPlugin] 读取共享配置失败: {0}": "[HtyfModulesPlugin] 讀取共享設定失敗: {0}",
   "  红糖云服暂不支持以下第三方 native 组件": "  紅糖雲服暫不支持以下第三方 native 元件",
   "发现 {0} 个不支持的第三方 native 组件。\n{1}": "發現 {0} 個不支持的第三方 native 元件。\n{1}",
@@ -268,5 +269,14 @@
   "下一步：运行构建并在客户端验证；doctor 不执行引擎导出或真机测试": "下一步：執行建置並在用戶端驗證；doctor 不執行引擎匯出或實機測試",
   "🎯 红糖云服 CLI": "🎯 紅糖雲服 CLI",
   "环境与项目检查": "環境與專案檢查",
-  "🩺 检查环境与项目": "🩺 檢查環境與專案"
+  "🩺 检查环境与项目": "🩺 檢查環境與專案",
+  "Taro 菜单 · 开发、调试、打包、同步依赖": "Taro 選單 · 開發、偵錯、打包、同步相依套件",
+  "红糖发布包 · 沿用 package.json 版本": "紅糖發布包 · 沿用 package.json 版本",
+  "微信小程序 · dist/weapp": "微信小程式 · dist/weapp",
+  "选择发布平台（按平台保存到 dist_htyf_releases）": "選擇發布平台（依平台儲存到 dist_htyf_releases）",
+  "请在项目目录运行 npm run build:htyf，选择真机调试或同步依赖": "請在專案目錄執行 npm run build:htyf，選擇真機偵錯或同步相依套件",
+  "Taro 打包使用 package.json 版本，仅支持 --platform 构建参数": "Taro 打包使用 package.json 版本，僅支援 --platform 建置參數",
+  "缺少 build:htyf:mp，请更新 Taro 模板和工具链": "缺少 build:htyf:mp，請更新 Taro 範本和工具鏈",
+  "请检查 htyf.config.json 的 name、appid 和 assetsHost": "請檢查 htyf.config.json 的 name、appid 和 assetsHost",
+  "请检查 package.json 的 version（例如 1.0.0）": "請檢查 package.json 的 version（例如 1.0.0）"
 }

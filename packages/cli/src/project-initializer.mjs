@@ -324,7 +324,8 @@ export class ProjectInitializer {
       })() + '\n\n' +
       chalk.blue(t('常用命令:')) + '\n' +
       chalk.white(templateType === CONSTANTS.TEMPLATE_TYPES.TARO_TEMPLATE
-        ? t('  npm run build:htyf  # 进入 Taro 平台菜单，选择打包或调试')
+        ? [t('  npm run build:htyf  # 进入 Taro 平台菜单，选择打包或调试'),
+          '  pnpm run build:htyf:mp --platform ios', '  pnpm run build:h5', '  pnpm run build:weapp'].join('\n')
         : t('  npx @htyf-mp/cli  # 打开构建与调试菜单')) + '\n' +
       chalk.gray(t('💡 提示: 使用 --debug 参数可以查看详细的调试信息')),
       {

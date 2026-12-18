@@ -79,7 +79,23 @@ export class TemplateProcessor {
       throw new Error(t`不支持的模板类型: ${templateType}`);
     }
 
-    const tempPath = path.join(appRootPath, '__TEMP__');
+    // A newly published CLI can fetch the previous template revision from Git.
+    // Upgrade only the previous release pins, never a newer or custom dependency.
+    const manifest = path.join(appRootPath, 'package.json');
+    if (!fs.existsSync(manifest)) return;
+    const pkg = JSON.parse(fs.readFileSync(manifest, 'utf8'));
+    let changed = false;
+    for (const deps of [pkg.dependencies, pkg.devDependencies]) {
+      if (deps?.['@htyf-mp/cli'] === '0.7.19') {
+        deps['@htyf-mp/cli'] = requireCjs('../package.json').version;
+        changed = true;
+      }
+      if (templateType === 'taro-template' && deps?.['@htyf-mp/taro-plugin-platform'] === '0.7.13') {
+        deps['@htyf-mp/taro-plugin-platform'] = '0.7.14';
+        changed = true;
+      }
+    }
+    if (changed) fs.writeFileSync(manifest, JSON.stringify(pkg, null, 2) + '\n');
 
   }
 

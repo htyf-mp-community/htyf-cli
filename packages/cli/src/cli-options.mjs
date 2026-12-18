@@ -49,7 +49,7 @@ export function parseCliArgs(args, isTTY = Boolean(process.stdin.isTTY)) {
   if (commands.length) throw new Error(t`多余参数: ${commands.join(' ')}`);
   if (cleanType && !['all', 'build', 'temp', 'logs', 'cache'].includes(cleanType)) throw new Error(t`无效清理类型: ${cleanType}`);
   if (values.version && !/^\d+\.\d+\.\d+$/.test(values.version)) throw new Error(t('--version 必须为 x.y.z'));
-  if (values.platform && !['ios', 'android'].includes(values.platform)) throw new Error(t('--platform 必须为 ios 或 android'));
+  if (values.platform && !(command === 'build' && values.platform === 'both') && !['ios', 'android'].includes(values.platform)) throw new Error(t('--platform 必须为 ios 或 android'));
   if (command === 'init') {
     for (const key of ['name', 'display-name', 'template']) if (!values[key]) throw new Error(t`init 缺少 --${key}`);
     values.template = values.template.replace(/-template$/, '') + '-template';

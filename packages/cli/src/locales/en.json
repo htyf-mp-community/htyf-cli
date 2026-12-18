@@ -1,4 +1,5 @@
 {
+  "打包未生成新文件: {0}": "Build did not generate a new file: {0}",
   "[HtyfModulesPlugin] 读取共享配置失败: {0}": "[HtyfModulesPlugin] Failed to read shared configuration: {0}",
   "  红糖云服暂不支持以下第三方 native 组件": "  HTYF does not support these third-party native components",
   "发现 {0} 个不支持的第三方 native 组件。\n{1}": "Found {0} unsupported third-party native components.\n{1}",
@@ -268,5 +269,14 @@
   "下一步：运行构建并在客户端验证；doctor 不执行引擎导出或真机测试": "Next: build and verify in the client. doctor does not run engine exports or device tests.",
   "🎯 红糖云服 CLI": "🎯 HTYF CLI",
   "环境与项目检查": "Environment and project diagnostics",
-  "🩺 检查环境与项目": "🩺 Check environment and project"
+  "🩺 检查环境与项目": "🩺 Check environment and project",
+  "Taro 菜单 · 开发、调试、打包、同步依赖": "Taro menu · develop, debug, package or sync dependencies",
+  "红糖发布包 · 沿用 package.json 版本": "HTYF release · use the current package.json version",
+  "微信小程序 · dist/weapp": "WeChat Mini Program · dist/weapp",
+  "选择发布平台（按平台保存到 dist_htyf_releases）": "Select a platform (saved separately in dist_htyf_releases)",
+  "请在项目目录运行 npm run build:htyf，选择真机调试或同步依赖": "Run npm run build:htyf in the project and select device debugging or dependency sync",
+  "Taro 打包使用 package.json 版本，仅支持 --platform 构建参数": "Taro uses the package.json version and only accepts --platform as a build option",
+  "缺少 build:htyf:mp，请更新 Taro 模板和工具链": "Missing build:htyf:mp. Update the Taro template and toolchain",
+  "请检查 htyf.config.json 的 name、appid 和 assetsHost": "Check name, appid and assetsHost in htyf.config.json",
+  "请检查 package.json 的 version（例如 1.0.0）": "Check version in package.json (e.g. 1.0.0)"
 }

@@ -1,6 +1,6 @@
 {
   "name": "@htyf-mp/cli",
-  "version": "0.7.19",
+  "version": "0.7.20",
   "description": "Create, build and debug HTYF mini-apps and games — English, 简体中文, 繁體中文",
   "type": "module",
   "bin": {

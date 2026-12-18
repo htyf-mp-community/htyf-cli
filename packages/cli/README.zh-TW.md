@@ -50,6 +50,8 @@ htyf build --project "/path/to/My Project" --lang zh-TW
 | `game` | Godot 遊戲 | `htyf build --godot-bin /path/to/godot` |
 | `cocos` | Cocos Creator 3.8.8 遊戲 | `htyf build --cocos-bin /path/to/CocosCreator` |
 
+含 `build:htyf:mp` 指令碼的 Taro 專案可執行 `htyf build --platform both`，沿用 package.json 版本，依序建置 iOS 和 Android。CLI 將四份發布檔案分別儲存至 `dist_htyf_releases/ios/` 和 `dist_htyf_releases/android/`。單端建置只更新對應平台目錄。新版 Taro 外掛也支援 `--platform both`，並在 `dist_htyf/` 保留最近一次產物。
+
 支持完整 `*-template` 名稱，不提供 Web 初始化範本。既有 Web 專案可使用自身 H5 建置腳本。RN/Godot/Cocos 範本由 htyf-cli 維護；Taro 工具鏈和權威範本位於 [htyf-taro](https://github.com/htyf-mp-community/htyf-taro)。
 
 | 命令 | 行為 |
